@@ -1,0 +1,2757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FSM Sequence Detector Studio — Mealy &amp; Moore</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='11' cy='16' r='7' fill='%232563eb'/%3E%3Ccircle cx='23' cy='16' r='6' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #f8fafc;
+      --content: #ffffff;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --card-border: #e2e8f0;
+      --border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --code-foreground: #0f172a;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --accent: #e2e8f0;
+      --link: #2563eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-1: #2563eb;
+      --chart-2: #10b981;
+      --chart-3: #f59e0b;
+      --chart-4: #ef4444;
+      --chart-5: #06b6d4;
+      --chart-6: #8b5cf6;
+    }
+    html.dark {
+      color-scheme: dark;
+      --background: #0b1120;
+      --content: #0f172a;
+      --card: #111827;
+      --sidebar: #0f172a;
+      --card-border: #263244;
+      --border: #263244;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --accent: #1e293b;
+      --link: #60a5fa;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-1: #60a5fa;
+      --chart-2: #34d399;
+      --chart-3: #fbbf24;
+      --chart-4: #f87171;
+      --chart-5: #22d3ee;
+      --chart-6: #a78bfa;
+    }
+    /* Ensure crisp native font stack in standalone browsers */
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+
+    .bg-\[var\(--primary\)\]\/\[0\.08\] { background-color: color-mix(in srgb, var(--primary) 8%, transparent) !important; }
+    .bg-\[var\(--primary\)\]\/\[0\.12\] { background-color: color-mix(in srgb, var(--primary) 12%, transparent) !important; }
+    .bg-\[var\(--primary\)\]\/10 { background-color: color-mix(in srgb, var(--primary) 10%, transparent) !important; }
+    .bg-\[var\(--primary\)\]\/20 { background-color: color-mix(in srgb, var(--primary) 20%, transparent) !important; }
+    .bg-\[var\(--success\)\]\/10 { background-color: color-mix(in srgb, var(--success) 10%, transparent) !important; }
+    .bg-\[var\(--background\)\]\/40 { background-color: color-mix(in srgb, var(--background) 40%, transparent) !important; }
+    .bg-\[var\(--background\)\]\/50 { background-color: color-mix(in srgb, var(--background) 50%, transparent) !important; }
+    .border-\[var\(--success\)\]\/70 { border-color: color-mix(in srgb, var(--success) 70%, transparent) !important; }
+    .hover\:border-\[var\(--primary\)\]\/60:hover { border-color: color-mix(in srgb, var(--primary) 60%, transparent) !important; }
+    .hover\:bg-\[var\(--accent\)\]\/40:hover { background-color: color-mix(in srgb, var(--accent) 40%, transparent) !important; }
+    .ring-\[var\(--primary\)\]\/40 { --tw-ring-color: color-mix(in srgb, var(--primary) 40%, transparent) !important; }
+    .ring-\[var\(--primary\)\] { --tw-ring-color: var(--primary) !important; }
+
+    /* Subtle tactile controls & transitions */
+    .seg-btn {
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .svg-node {
+      cursor: grab;
+      transition: filter 150ms ease;
+    }
+    .svg-node:active { cursor: grabbing; }
+    .svg-node-ring {
+      transition: stroke-width 150ms ease, opacity 150ms ease;
+    }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.13); opacity: 0.18; }
+    }
+    .active-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.5s ease-in-out infinite;
+    }
+    .tape-cell {
+      transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+    .tape-cell:hover {
+      transform: translateY(-1px);
+    }
+    .canvas-scroll::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .canvas-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+    .canvas-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    input:focus, button:focus-visible, select:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+  </style>
+  <script>
+    try {
+      const saved = localStorage.getItem("fsm_theme");
+      if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+        document.documentElement.classList.add("dark");
+      }
+    } catch {}
+  </script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-3 sm:py-4 space-y-3 sm:space-y-4">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">
+            FSM Sequence Detector Studio
+          </h1>
+          <span id="headerSummaryBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+            Mealy · Overlapping
+          </span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+          Interactive Mealy &amp; Moore state diagrams, decision trees, and multi-sequence detection for bits <code class="font-mono text-[var(--code-foreground)]">0</code>, <code class="font-mono text-[var(--code-foreground)]">1</code>, and wildcard <code class="font-mono text-[var(--code-foreground)]">X</code>.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleControlsBtn" type="button" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          Controls
+        </button>
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]" title="Toggle light/dark theme">Theme</button>
+        <button id="exportSvgBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]" title="Download active diagram as SVG">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          SVG
+        </button>
+        <button id="exportPngBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)]" title="Download active diagram as PNG">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          PNG
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex flex-col lg:flex-row gap-4 items-start">
+
+      <!-- Left Controls Panel -->
+      <aside id="controlsPanel" class="w-full lg:w-[320px] shrink-0 space-y-3 hidden lg:block">
+
+        <!-- Presets Card -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Quick Presets</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">1-click load</span>
+          </div>
+          <div id="presetsContainer" class="flex flex-wrap gap-1.5"></div>
+        </section>
+
+        <!-- Target Sequences Card -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Target Sequences</h2>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">0 · 1 · X</span>
+          </div>
+
+          <div id="patternsList" class="space-y-2"></div>
+
+          <div class="flex items-center gap-2 pt-0.5">
+            <input
+              id="newPatternInput"
+              type="text"
+              placeholder="e.g. 1X0 or 101, 110"
+              aria-label="Add target sequence pattern"
+              class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg text-xs font-mono uppercase bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]"
+            />
+            <button id="addPatternBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 shrink-0">
+              + Add
+            </button>
+          </div>
+
+          <p id="patternError" class="text-xs text-[var(--error)] hidden"></p>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">
+            <code class="font-mono text-[var(--code-foreground)]">X</code> is a don't-care bit that matches either <code class="font-mono text-[var(--code-foreground)]">0</code> or <code class="font-mono text-[var(--code-foreground)]">1</code>. Paste comma-separated patterns to add multiple at once.
+          </p>
+        </section>
+
+        <!-- Machine Configuration Card -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Machine Config</h2>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Model Type</div>
+            <div class="grid grid-cols-2 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-1">
+              <button type="button" data-machine="mealy" class="seg-btn px-2.5 py-1.5 rounded-md text-xs font-medium">Mealy</button>
+              <button type="button" data-machine="moore" class="seg-btn px-2.5 py-1.5 rounded-md text-xs font-medium">Moore</button>
+            </div>
+            <p id="machineHint" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs text-[var(--muted-foreground)]">Detection Mode</div>
+            <div class="grid grid-cols-2 p-1 rounded-lg bg-[var(--background)] border border-[var(--border)] gap-1">
+              <button type="button" data-mode="overlapping" class="seg-btn px-2.5 py-1.5 rounded-md text-xs font-medium">Overlapping</button>
+              <button type="button" data-mode="non-overlapping" class="seg-btn px-2.5 py-1.5 rounded-md text-xs font-medium">Non-Overlap</button>
+            </div>
+            <p id="modeHint" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+        </section>
+
+        <!-- Notation Options Card -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Cleaner Notation</h2>
+
+          <div class="grid grid-cols-2 gap-2">
+            <label class="space-y-1 min-w-0">
+              <span class="block text-xs text-[var(--muted-foreground)]">State Names</span>
+              <select id="namingStyle" class="w-full px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="S">S0, S1, S2…</option>
+                <option value="q">q0, q1, q2…</option>
+                <option value="A">A, B, C…</option>
+              </select>
+            </label>
+            <label class="space-y-1 min-w-0">
+              <span class="block text-xs text-[var(--muted-foreground)]">Output Style</span>
+              <select id="outputStyle" class="w-full px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                <option value="auto">Auto (Clean)</option>
+                <option value="tags">Tags (P1, P2)</option>
+                <option value="onehot">Vector (10 / 01)</option>
+                <option value="binary">Any (0 / 1)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="space-y-2 pt-0.5 text-xs">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="text-[var(--foreground)]">Minimize DFA states</span>
+              <input id="optMinimize" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="text-[var(--foreground)]">Merge parallel edges (0,1)</span>
+              <input id="optMergeEdges" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded" />
+            </label>
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="text-[var(--foreground)]">Show prefix hints in nodes</span>
+              <input id="optShowHints" type="checkbox" checked class="accent-[var(--primary)] w-4 h-4 rounded" />
+            </label>
+          </div>
+        </section>
+
+        <!-- Stats Summary -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div id="statStates" class="text-base font-semibold font-mono tabular-nums text-[var(--foreground)]">0</div>
+              <div class="text-xs text-[var(--muted-foreground)]">States</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div id="statMatches" class="text-base font-semibold font-mono tabular-nums text-[var(--success)]">0</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Matches</div>
+            </div>
+            <div class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <div id="statDelta" class="text-base font-semibold font-mono tabular-nums text-[var(--foreground)]">—</div>
+              <div id="statDeltaLabel" class="text-xs text-[var(--muted-foreground)]">vs Moore</div>
+            </div>
+          </div>
+          <p id="fsmWarning" class="text-xs text-[var(--warning)] mt-2 hidden"></p>
+        </section>
+      </aside>
+
+      <!-- Right Workspace -->
+      <main class="flex-1 min-w-0 w-full space-y-3">
+
+        <!-- Interactive Input Bitstream & Simulation Tape -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
+              <label for="bitstreamInput" class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] shrink-0">
+                Input Stream
+              </label>
+              <div class="flex items-center gap-1.5 flex-1 min-w-[160px] max-w-md">
+                <input
+                  id="bitstreamInput"
+                  type="text"
+                  value="1010110101"
+                  aria-label="Test input binary stream"
+                  placeholder="Enter 0s and 1s…"
+                  class="w-full px-2.5 py-1.5 rounded-lg text-xs font-mono tracking-widest bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)]"
+                />
+                <button id="append0Btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Append bit 0">0</button>
+                <button id="append1Btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Append bit 1">1</button>
+              </div>
+              <button id="randomStreamBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)]">Random</button>
+              <button id="clearStreamBtn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]">Clear</button>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btnReset" type="button" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Reset to S0">⏮</button>
+              <button id="btnPrev" type="button" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Previous cycle">◀</button>
+              <button id="btnPlay" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 min-w-[72px]">▶ Play</button>
+              <button id="btnNext" type="button" class="px-2 py-1.5 rounded-lg text-xs bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Next cycle">▶|</button>
+              <label class="flex items-center gap-1.5 pl-2 text-xs text-[var(--muted-foreground)]">
+                <span class="hidden sm:inline">Speed</span>
+                <input id="speedSlider" type="range" min="250" max="1400" step="50" value="750" class="w-16 accent-[var(--primary)]" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Visual Bit Tape + Overlapping Match Brackets -->
+          <div id="bitTapeWrap" class="canvas-scroll overflow-x-auto pb-1">
+            <div id="bitTape" class="min-w-max"></div>
+          </div>
+          <p id="streamError" class="text-xs text-[var(--warning)] hidden"></p>
+        </section>
+
+        <!-- View Workspace Card -->
+        <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+          <!-- Tab Bar + Canvas Tools -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-[var(--border)] bg-[var(--background)]/40">
+            <nav class="flex items-center gap-1 overflow-x-auto whitespace-nowrap" role="tablist">
+              <button type="button" role="tab" data-tab="diagram" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium">State Diagram</button>
+              <button type="button" role="tab" data-tab="tree" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium">Decision Tree</button>
+              <button type="button" role="tab" data-tab="table" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium">Table &amp; Waveform</button>
+              <button type="button" role="tab" data-tab="compare" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium">Compare 4 Modes</button>
+            </nav>
+
+            <!-- Context toolbar -->
+            <div id="diagramTools" class="flex items-center gap-1.5">
+              <button id="zoomOutBtn" type="button" class="px-2 py-1 rounded-md text-xs bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Zoom out">−</button>
+              <span id="zoomReadout" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] w-11 text-center">100%</span>
+              <button id="zoomInBtn" type="button" class="px-2 py-1 rounded-md text-xs bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Zoom in">+</button>
+              <button id="resetLayoutBtn" type="button" class="px-2.5 py-1 rounded-md text-xs bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)]" title="Reset node positions and zoom">Fit / Reset</button>
+            </div>
+
+            <div id="treeTools" class="hidden flex items-center gap-1 p-0.5 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+              <button type="button" data-tree-mode="state" class="tree-mode-btn px-2.5 py-1 rounded-md text-xs font-medium">State Tree</button>
+              <button type="button" data-tree-mode="trie" class="tree-mode-btn px-2.5 py-1 rounded-md text-xs font-medium">Pattern Trie (0/1/X)</button>
+            </div>
+          </div>
+
+          <!-- Tab Panels -->
+          <div id="panelDiagram" class="relative">
+            <div id="diagramScroll" class="canvas-scroll overflow-auto max-h-[580px] min-h-[380px] bg-[var(--card)] flex items-center justify-center p-2">
+              <svg id="diagramSvg" class="block select-none" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+          </div>
+
+          <div id="panelTree" class="hidden">
+            <div class="px-4 py-2 border-b border-[var(--border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+              <span id="treeSubtitle">Binary decision tree expanded from the reset state. Repeated states appear as clean loop-back reference pills so lines never cross.</span>
+            </div>
+            <div id="treeScroll" class="canvas-scroll overflow-auto max-h-[600px] min-h-[380px] bg-[var(--card)] p-3">
+              <svg id="treeSvg" class="block select-none" xmlns="http://www.w3.org/2000/svg"></svg>
+            </div>
+          </div>
+
+          <div id="panelTable" class="hidden p-4 space-y-5">
+            <!-- State Transition Table -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-[var(--foreground)]">State Transition &amp; Output Table</h3>
+                <span id="tableNotationHint" class="text-xs text-[var(--muted-foreground)]"></span>
+              </div>
+              <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+                <table id="transitionTable" class="w-full text-xs border-collapse"></table>
+              </div>
+            </div>
+
+            <!-- Timing Waveform Diagram -->
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-[var(--foreground)]">Timing Waveform</h3>
+                <span class="text-xs text-[var(--muted-foreground)]">Click any bit cell in the input tape to jump cursor</span>
+              </div>
+              <div class="overflow-x-auto border border-[var(--border)] rounded-lg bg-[var(--background)]/40 p-2">
+                <svg id="waveformSvg" class="block" xmlns="http://www.w3.org/2000/svg"></svg>
+              </div>
+            </div>
+
+            <!-- Step Trace Log -->
+            <div class="space-y-2">
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">Cycle-by-Cycle Trace</h3>
+              <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
+                <table id="traceTable" class="w-full text-xs border-collapse"></table>
+              </div>
+            </div>
+          </div>
+
+          <div id="panelCompare" class="hidden p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-[var(--foreground)]">All 4 FSM Variants Side-by-Side</h3>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">Compare state counts, output timing, and exact detections for your current patterns and input stream. Click any card to switch directly.</p>
+              </div>
+            </div>
+            <div id="compareGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Bottom Live Step Inspector & Legend -->
+          <div class="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--background)]/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div id="stepNarrative" class="text-[var(--foreground)] font-medium min-w-0"></div>
+            <div id="diagramLegend" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[var(--muted-foreground)] shrink-0"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // -------------------------------------------------------------------------
+    // Theme palette resolver (adapts automatically to light / dark host themes)
+    // -------------------------------------------------------------------------
+    const getVar = (name, fallback) => {
+      const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return val || fallback;
+    };
+
+    const getPalette = () => {
+      const charts = [
+        getVar('--chart-1', '#2563eb'),
+        getVar('--chart-2', '#10b981'),
+        getVar('--chart-3', '#f59e0b'),
+        getVar('--chart-4', '#ef4444'),
+        getVar('--chart-5', '#06b6d4'),
+        getVar('--chart-6', '#8b5cf6'),
+      ];
+      return {
+        bg: getVar('--background', '#f8fafc'),
+        card: getVar('--card', '#ffffff'),
+        border: getVar('--border', '#e2e8f0'),
+        cardBorder: getVar('--card-border', '#e2e8f0'),
+        fg: getVar('--foreground', '#0f172a'),
+        muted: getVar('--muted-foreground', '#64748b'),
+        primary: getVar('--primary', '#2563eb'),
+        primaryFg: getVar('--primary-foreground', '#ffffff'),
+        secondary: getVar('--secondary', '#f1f5f9'),
+        success: getVar('--success', '#16a34a'),
+        warning: getVar('--warning', '#d97706'),
+        error: getVar('--error', '#dc2626'),
+        charts,
+      };
+    };
+
+    // Safe HTML escaper for any dynamic strings
+    const escHtml = (str) => String(str).replace(/[&<>"']/g, (c) => (
+      { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+
+    // Presets showcasing single, overlapping, wildcard X, and multiple sequences
+    const PRESETS = [
+      { name: '101', patterns: ['101'], stream: '1010110101', machine: 'mealy', mode: 'overlapping' },
+      { name: '1011', patterns: ['1011'], stream: '10110110111', machine: 'mealy', mode: 'overlapping' },
+      { name: '1X1 (wildcard)', patterns: ['1X1'], stream: '101101011', machine: 'mealy', mode: 'overlapping' },
+      { name: '101, 110', patterns: ['101', '110'], stream: '11010110101', machine: 'mealy', mode: 'overlapping' },
+      { name: '101, 01X', patterns: ['101', '01X'], stream: '1010011010', machine: 'moore', mode: 'overlapping' },
+      { name: '111 (overlap)', patterns: ['111'], stream: '1111101111', machine: 'mealy', mode: 'overlapping' },
+    ];
+
+    // -------------------------------------------------------------------------
+    // App State
+    // -------------------------------------------------------------------------
+    const state = {
+      patterns: [
+        { id: 1, pattern: '101', label: 'P1', colorIdx: 0 },
+        { id: 2, pattern: '110', label: 'P2', colorIdx: 1 },
+      ],
+      nextPatternId: 3,
+      machine: 'mealy',          // 'mealy' | 'moore'
+      mode: 'overlapping',       // 'overlapping' | 'non-overlapping'
+      namingStyle: 'S',          // 'S' | 'q' | 'A'
+      outputStyle: 'auto',       // 'auto' | 'tags' | 'onehot' | 'binary'
+      minimize: true,
+      mergeEdges: true,
+      showHints: true,
+      stream: '11010110101',
+      step: -1,                  // -1 = initial state S0 before first bit; 0..n-1 = after bit at index step
+      playing: false,
+      playTimer: null,
+      playSpeed: 750,
+      activeTab: 'diagram',      // 'diagram' | 'tree' | 'table' | 'compare'
+      treeMode: 'state',         // 'state' | 'trie'
+      zoom: 1,
+      nodeOffsets: {},           // { stateId: { x, y } } manual drag offsets
+      fsm: null,
+      sim: null,
+      warning: '',
+    };
+
+    const MAX_RAW_STATES = 128;
+
+    // -------------------------------------------------------------------------
+    // Core FSM Engine: Exact Subset Construction + Partition Refinement
+    // Handles:
+    //   - Multiple patterns simultaneously
+    //   - Bits 0, 1, and wildcard X (matches both 0 and 1)
+    //   - Overlapping AND Non-overlapping modes
+    //   - Both Mealy AND Moore machines
+    //   - Exact DFA minimization (optional toggle)
+    // -------------------------------------------------------------------------
+    function normalizePattern(raw) {
+      return String(raw || '').toUpperCase().replace(/\s+/g, '');
+    }
+
+    function isValidPattern(p) {
+      return p.length > 0 && p.length <= 10 && /^[01X]+$/.test(p);
+    }
+
+    function patternMatchesSlice(pattern, slice) {
+      if (pattern.length !== slice.length) return false;
+      for (let i = 0; i < pattern.length; i++) {
+        if (pattern[i] !== 'X' && pattern[i] !== slice[i]) return false;
+      }
+      return true;
+    }
+
+    function prefixKey(prefixes) {
+      return prefixes.map(([pi, len]) => `${pi}:${len}`).join(',');
+    }
+
+    function formatPrefixHint(prefixes, patterns, matched) {
+      if (matched && matched.length > 0) {
+        return matched.map((i) => patterns[i].pattern).join(', ');
+      }
+      if (!prefixes || prefixes.length === 0) return 'ε';
+      // Pick the most informative longest active prefixes (up to 2)
+      const sorted = [...prefixes].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+      const seen = new Set();
+      const labels = [];
+      for (const [pi, len] of sorted) {
+        const sub = patterns[pi].pattern.slice(0, len);
+        if (!seen.has(sub)) {
+          seen.add(sub);
+          labels.push(sub);
+        }
+        if (labels.length === 2) break;
+      }
+      return labels.join(' | ');
+    }
+
+    function buildFSM(patternsInput, machine, mode, minimize = true) {
+      const patterns = patternsInput.filter((p) => isValidPattern(p.pattern));
+      if (patterns.length === 0) {
+        return {
+          states: [{ id: 0, output: [], prefixes: [], hint: 'ε', transitions: { 0: { to: 0, out: [] }, 1: { to: 0, out: [] } }, isStart: true, rawCount: 1 }],
+          startId: 0,
+          machine,
+          mode,
+          patterns: [],
+          truncated: false,
+          rawStateCount: 1,
+          minStateCount: 1,
+        };
+      }
+
+      // Advance active prefix set on bit b in {'0', '1'}
+      function advance(prefixes, bit) {
+        const nextSet = new Map();
+        const matched = [];
+
+        // Consider empty prefix (start of every pattern) plus all active prefixes
+        const candidates = [];
+        for (let i = 0; i < patterns.length; i++) candidates.push([i, 0]);
+        for (const pair of prefixes) candidates.push(pair);
+
+        for (const [pi, len] of candidates) {
+          const pat = patterns[pi].pattern;
+          const ch = pat[len];
+          if (ch === bit || ch === 'X') {
+            const nlen = len + 1;
+            if (nlen === pat.length) {
+              matched.push(pi);
+            } else {
+              nextSet.set(`${pi}:${nlen}`, [pi, nlen]);
+            }
+          }
+        }
+
+        // Deduplicate & sort matched pattern indices
+        const uniqueMatched = [...new Set(matched)].sort((a, b) => a - b);
+
+        // Non-overlapping resets active prefixes upon any completed detection
+        let nextPrefixes = [];
+        if (mode === 'non-overlapping' && uniqueMatched.length > 0) {
+          nextPrefixes = [];
+        } else {
+          nextPrefixes = [...nextSet.values()].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        }
+
+        return { nextPrefixes, matched: uniqueMatched };
+      }
+
+      // BFS subset construction
+      const rawStates = [];
+      const keyToId = new Map();
+      const queue = [];
+      let truncated = false;
+
+      const makeKey = (prefixes, matched) => (
+        machine === 'moore'
+          ? `${prefixKey(prefixes)}|${matched.join(',')}`
+          : prefixKey(prefixes)
+      );
+
+      const startKey = makeKey([], []);
+      keyToId.set(startKey, 0);
+      rawStates.push({
+        id: 0,
+        prefixes: [],
+        output: [], // Moore state output (empty for Mealy)
+        transitions: {},
+      });
+      queue.push(0);
+
+      while (queue.length > 0) {
+        const sid = queue.shift();
+        const st = rawStates[sid];
+
+        for (const bit of ['0', '1']) {
+          const { nextPrefixes, matched } = advance(st.prefixes, bit);
+          const nextOut = machine === 'moore' ? matched : [];
+          const nKey = makeKey(nextPrefixes, nextOut);
+
+          let nid;
+          if (keyToId.has(nKey)) {
+            nid = keyToId.get(nKey);
+          } else {
+            if (rawStates.length >= MAX_RAW_STATES) {
+              truncated = true;
+              nid = 0; // Safe fallback when state explosion cap is hit
+            } else {
+              nid = rawStates.length;
+              keyToId.set(nKey, nid);
+              rawStates.push({
+                id: nid,
+                prefixes: nextPrefixes,
+                output: nextOut,
+                transitions: {},
+              });
+              queue.push(nid);
+            }
+          }
+
+          st.transitions[bit] = {
+            to: nid,
+            out: machine === 'mealy' ? matched : [],
+          };
+        }
+      }
+
+      // Exact partition-refinement minimization (preserves Mealy/Moore transduction)
+      let finalStates;
+      if (minimize && !truncated) {
+        const groups = new Map();
+        const blockOf = new Array(rawStates.length);
+        let partitions = [];
+
+        const initialSig = (st) => {
+          if (machine === 'moore') {
+            return `M:${st.output.join(',')}`;
+          }
+          return `E:${st.transitions['0'].out.join(',')}|${st.transitions['1'].out.join(',')}`;
+        };
+
+        for (const st of rawStates) {
+          const sig = initialSig(st);
+          if (!groups.has(sig)) groups.set(sig, []);
+          groups.get(sig).push(st.id);
+        }
+        partitions = [...groups.values()];
+        partitions.forEach((blk, bi) => blk.forEach((id) => { blockOf[id] = bi; }));
+
+        let changed = true;
+        while (changed) {
+          changed = false;
+          const nextPartitions = [];
+          for (const blk of partitions) {
+            if (blk.length <= 1) {
+              nextPartitions.push(blk);
+              continue;
+            }
+            const sub = new Map();
+            for (const id of blk) {
+              const st = rawStates[id];
+              const t0 = st.transitions['0'];
+              const t1 = st.transitions['1'];
+              const sig = `${blockOf[t0.to]}:${t0.out.join(',')}|${blockOf[t1.to]}:${t1.out.join(',')}`;
+              if (!sub.has(sig)) sub.set(sig, []);
+              sub.get(sig).push(id);
+            }
+            if (sub.size > 1) changed = true;
+            for (const sblk of sub.values()) nextPartitions.push(sblk);
+          }
+          partitions = nextPartitions;
+          partitions.forEach((blk, bi) => blk.forEach((id) => { blockOf[id] = bi; }));
+        }
+
+        // Re-index blocks in clean BFS discovery order starting from start state 0
+        const startBlock = blockOf[0];
+        const blockOrder = [startBlock];
+        const visitedBlock = new Set([startBlock]);
+        const bQueue = [startBlock];
+
+        // Choose canonical shortest representative per block for prefix hints
+        const blockRep = partitions.map((blk) => {
+          return [...blk].sort((a, b) => a - b)[0];
+        });
+
+        while (bQueue.length > 0) {
+          const bi = bQueue.shift();
+          const rep = rawStates[blockRep[bi]];
+          for (const bit of ['0', '1']) {
+            const nb = blockOf[rep.transitions[bit].to];
+            if (!visitedBlock.has(nb)) {
+              visitedBlock.add(nb);
+              blockOrder.push(nb);
+              bQueue.push(nb);
+            }
+          }
+        }
+
+        const blockToNewId = new Map();
+        blockOrder.forEach((bi, newId) => blockToNewId.set(bi, newId));
+
+        finalStates = blockOrder.map((bi, newId) => {
+          const rep = rawStates[blockRep[bi]];
+          const memberIds = partitions[bi];
+          const t0 = rep.transitions['0'];
+          const t1 = rep.transitions['1'];
+          return {
+            id: newId,
+            isStart: newId === 0,
+            output: [...rep.output],
+            prefixes: rep.prefixes,
+            hint: formatPrefixHint(rep.prefixes, patterns, rep.output),
+            rawCount: memberIds.length,
+            transitions: {
+              '0': { to: blockToNewId.get(blockOf[t0.to]), out: [...t0.out] },
+              '1': { to: blockToNewId.get(blockOf[t1.to]), out: [...t1.out] },
+            },
+          };
+        });
+      } else {
+        finalStates = rawStates.map((st) => ({
+          id: st.id,
+          isStart: st.id === 0,
+          output: [...st.output],
+          prefixes: st.prefixes,
+          hint: formatPrefixHint(st.prefixes, patterns, st.output),
+          rawCount: 1,
+          transitions: {
+            '0': { to: st.transitions['0'].to, out: [...st.transitions['0'].out] },
+            '1': { to: st.transitions['1'].to, out: [...st.transitions['1'].out] },
+          },
+        }));
+      }
+
+      return {
+        states: finalStates,
+        startId: 0,
+        machine,
+        mode,
+        patterns,
+        truncated,
+        rawStateCount: rawStates.length,
+        minStateCount: finalStates.length,
+      };
+    }
+
+    function simulateStream(fsm, stream) {
+      const steps = [];
+      let cur = fsm.startId;
+      let totalDetections = 0;
+      const perPatternCounts = new Array(fsm.patterns.length).fill(0);
+      const matchSpans = []; // { patIdx, start, end }
+
+      for (let t = 0; t < stream.length; t++) {
+        const bit = stream[t];
+        const st = fsm.states[cur];
+        const tr = st.transitions[bit];
+        const nextId = tr.to;
+        const nextSt = fsm.states[nextId];
+        const matched = fsm.machine === 'mealy' ? tr.out : nextSt.output;
+
+        for (const pi of matched) {
+          totalDetections++;
+          perPatternCounts[pi]++;
+          const len = fsm.patterns[pi].pattern.length;
+          matchSpans.push({ patIdx: pi, start: Math.max(0, t - len + 1), end: t });
+        }
+
+        steps.push({
+          t,
+          bit,
+          from: cur,
+          to: nextId,
+          matched,
+        });
+        cur = nextId;
+      }
+
+      return { steps, totalDetections, perPatternCounts, matchSpans };
+    }
+
+    // -------------------------------------------------------------------------
+    // Formatting helpers (Cleaner Notation)
+    // -------------------------------------------------------------------------
+    function stateName(id) {
+      if (state.namingStyle === 'q') return `q${id}`;
+      if (state.namingStyle === 'A') {
+        if (id < 26) return String.fromCharCode(65 + id);
+        return `A${id - 25}`;
+      }
+      return `S${id}`;
+    }
+
+    function effectiveOutputStyle(patterns) {
+      if (state.outputStyle !== 'auto') return state.outputStyle;
+      return patterns.length <= 1 ? 'binary' : 'tags';
+    }
+
+    function formatOutput(matchedIndices, patterns) {
+      if (!patterns || patterns.length === 0) return '0';
+      const style = effectiveOutputStyle(patterns);
+      if (style === 'binary') {
+        return matchedIndices.length > 0 ? '1' : '0';
+      }
+      if (style === 'onehot') {
+        return patterns.map((_, i) => (matchedIndices.includes(i) ? '1' : '0')).join('');
+      }
+      // tags
+      if (matchedIndices.length === 0) return '0';
+      return matchedIndices.map((i) => patterns[i].label || `P${i + 1}`).join(',');
+    }
+
+    function patternColor(patIdx, palette) {
+      const p = state.fsm?.patterns[patIdx] || state.patterns[patIdx];
+      const idx = p ? p.colorIdx : patIdx;
+      return palette.charts[idx % palette.charts.length];
+    }
+
+    function outputColor(matchedIndices, palette) {
+      if (!matchedIndices || matchedIndices.length === 0) return palette.muted;
+      if (matchedIndices.length === 1) return patternColor(matchedIndices[0], palette);
+      return palette.success;
+    }
+
+    // -------------------------------------------------------------------------
+    // Recompute Model & Render All Views
+    // -------------------------------------------------------------------------
+    function recompute(resetOffsets = false) {
+      const validPatterns = state.patterns.filter((p) => isValidPattern(p.pattern));
+      state.fsm = buildFSM(validPatterns, state.machine, state.mode, state.minimize);
+      if (resetOffsets) state.nodeOffsets = {};
+      // Clamp step
+      if (state.step >= state.stream.length) state.step = state.stream.length - 1;
+      state.sim = simulateStream(state.fsm, state.stream);
+
+      const warnEl = document.getElementById('fsmWarning');
+      if (state.fsm.truncated) {
+        state.warning = `State space capped at ${MAX_RAW_STATES} states (try shorter patterns or fewer wildcards).`;
+        warnEl.textContent = state.warning;
+        warnEl.classList.remove('hidden');
+      } else {
+        state.warning = '';
+        warnEl.classList.add('hidden');
+      }
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHeaderAndControls();
+      renderBitTape();
+      if (state.activeTab === 'diagram') renderStateDiagram();
+      else if (state.activeTab === 'tree') renderTreeView();
+      else if (state.activeTab === 'table') renderTableAndWaveform();
+      else if (state.activeTab === 'compare') renderCompareView();
+      renderNarrativeAndLegend();
+    }
+
+    // -------------------------------------------------------------------------
+    // Controls, Presets & Stats
+    // -------------------------------------------------------------------------
+    function renderPresets() {
+      const container = document.getElementById('presetsContainer');
+      container.innerHTML = PRESETS.map((pr, idx) => (
+        `<button type="button" data-preset="${idx}" class="px-2.5 py-1 rounded-md text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] hover:border-[var(--primary)] transition-colors">${escHtml(pr.name)}</button>`
+      )).join('');
+      container.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pr = PRESETS[Number(btn.dataset.preset)];
+          state.patterns = pr.patterns.map((p, i) => ({
+            id: state.nextPatternId++,
+            pattern: p,
+            label: `P${i + 1}`,
+            colorIdx: i,
+          }));
+          state.stream = pr.stream;
+          state.machine = pr.machine;
+          state.mode = pr.mode;
+          state.step = pr.stream.length - 1;
+          stopPlay();
+          document.getElementById('bitstreamInput').value = state.stream;
+          recompute(true);
+        });
+      });
+    }
+
+    function renderHeaderAndControls() {
+      const palette = getPalette();
+      const mLabel = state.machine === 'mealy' ? 'Mealy' : 'Moore';
+      const modeLabel = state.mode === 'overlapping' ? 'Overlapping' : 'Non-Overlapping';
+      const patCount = state.fsm.patterns.length;
+      document.getElementById('headerSummaryBadge').textContent =
+        `${mLabel} · ${modeLabel} · ${patCount} pattern${patCount === 1 ? '' : 's'} · ${state.fsm.states.length} state${state.fsm.states.length === 1 ? '' : 's'}`;
+
+      // Segmented button highlights
+      document.querySelectorAll('[data-machine]').forEach((btn) => {
+        const active = btn.dataset.machine === state.machine;
+        btn.className = `seg-btn px-2.5 py-1.5 rounded-md text-xs font-medium ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = `seg-btn px-2.5 py-1.5 rounded-md text-xs font-medium ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
+
+      document.getElementById('machineHint').textContent = state.machine === 'mealy'
+        ? 'Output on transition edges (in / out). Fewer states, immediate response.'
+        : 'Output inside states (state / out). Synchronous, glitch-free, +1 state.';
+      document.getElementById('modeHint').textContent = state.mode === 'overlapping'
+        ? 'Trailing bits of a match can start the next match (e.g. 10101 → 2 matches).'
+        : 'Resets to initial state after every match (e.g. 10101 → 1 match).';
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:bg-[var(--accent)] hover:text-[var(--foreground)]'}`;
+      });
+
+      document.getElementById('panelDiagram').classList.toggle('hidden', state.activeTab !== 'diagram');
+      document.getElementById('panelTree').classList.toggle('hidden', state.activeTab !== 'tree');
+      document.getElementById('panelTable').classList.toggle('hidden', state.activeTab !== 'table');
+      document.getElementById('panelCompare').classList.toggle('hidden', state.activeTab !== 'compare');
+      document.getElementById('diagramTools').classList.toggle('hidden', state.activeTab !== 'diagram');
+      document.getElementById('treeTools').classList.toggle('hidden', state.activeTab !== 'tree');
+
+      document.querySelectorAll('.tree-mode-btn').forEach((btn) => {
+        const active = btn.dataset.treeMode === state.treeMode;
+        btn.className = `tree-mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-colors ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
+
+      // Patterns list
+      const pList = document.getElementById('patternsList');
+      pList.innerHTML = state.patterns.map((p, idx) => {
+        const valid = isValidPattern(p.pattern);
+        const col = palette.charts[p.colorIdx % palette.charts.length];
+        const count = valid && state.sim ? (state.sim.perPatternCounts[idx] ?? 0) : 0;
+        const hasWildcard = p.pattern.includes('X');
+        return `
+          <div class="flex items-center gap-2 p-1.5 rounded-lg bg-[var(--background)] border ${valid ? 'border-[var(--border)]' : 'border-[var(--error)]'}">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
+            <input type="text" data-pat-label="${p.id}" value="${escHtml(p.label)}" maxlength="6" aria-label="Pattern label"
+              class="w-11 px-1.5 py-1 rounded text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] text-center" />
+            <input type="text" data-pat-val="${p.id}" value="${escHtml(p.pattern)}" maxlength="10" aria-label="Pattern bits"
+              class="flex-1 min-w-0 px-2 py-1 rounded text-xs font-mono tracking-wider uppercase bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]" />
+            ${hasWildcard ? `<span class="text-xs font-mono px-1 rounded bg-[var(--secondary)] text-[var(--warning)]" title="Contains wildcard X">X</span>` : ''}
+            <span class="text-xs font-mono tabular-nums text-[var(--muted-foreground)] shrink-0 min-w-[26px] text-right" title="Matches found in current input stream">${count}×</span>
+            <button type="button" data-pat-del="${p.id}" class="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--error)] hover:bg-[var(--accent)]" title="Remove pattern" ${state.patterns.length <= 1 ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''}>✕</button>
+          </div>
+        `;
+      }).join('');
+
+      // Bind pattern list inputs
+      pList.querySelectorAll('[data-pat-val]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const id = Number(inp.dataset.patVal);
+          const item = state.patterns.find((x) => x.id === id);
+          if (!item) return;
+          const cleaned = normalizePattern(inp.value).replace(/[^01X]/g, '');
+          if (inp.value !== cleaned) inp.value = cleaned;
+          item.pattern = cleaned;
+          recompute(false);
+        });
+      });
+      pList.querySelectorAll('[data-pat-label]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const id = Number(inp.dataset.patLabel);
+          const item = state.patterns.find((x) => x.id === id);
+          if (!item) return;
+          const cleaned = inp.value.trim().replace(/[<>&"']/g, '').slice(0, 6);
+          item.label = cleaned || `P${state.patterns.indexOf(item) + 1}`;
+          inp.value = item.label;
+          renderAll();
+        });
+      });
+      pList.querySelectorAll('[data-pat-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.patterns.length <= 1) return;
+          const id = Number(btn.dataset.patDel);
+          state.patterns = state.patterns.filter((x) => x.id !== id);
+          recompute(true);
+        });
+      });
+
+      // Stats summary
+      const otherMachine = state.machine === 'mealy' ? 'moore' : 'mealy';
+      const otherFsm = buildFSM(state.fsm.patterns, otherMachine, state.mode, state.minimize);
+      document.getElementById('statStates').textContent = state.fsm.states.length;
+      document.getElementById('statMatches').textContent = state.sim.totalDetections;
+      const diff = state.fsm.states.length - otherFsm.states.length;
+      document.getElementById('statDelta').textContent = diff === 0 ? '0' : (diff > 0 ? `+${diff}` : `${diff}`);
+      document.getElementById('statDeltaLabel').textContent = `vs ${otherMachine === 'moore' ? 'Moore' : 'Mealy'}`;
+
+      // Zoom readout & Play button
+      document.getElementById('zoomReadout').textContent = `${Math.round(state.zoom * 100)}%`;
+      document.getElementById('btnPlay').textContent = state.playing ? '⏸ Pause' : '▶ Play';
+      document.getElementById('optMinimize').checked = state.minimize;
+      document.getElementById('optMergeEdges').checked = state.mergeEdges;
+      document.getElementById('optShowHints').checked = state.showHints;
+      document.getElementById('namingStyle').value = state.namingStyle;
+      document.getElementById('outputStyle').value = state.outputStyle;
+    }
+
+    // -------------------------------------------------------------------------
+    // Bit Tape with Overlapping Span Brackets
+    // -------------------------------------------------------------------------
+    function renderBitTape() {
+      const palette = getPalette();
+      const wrap = document.getElementById('bitTape');
+      const stream = state.stream;
+      const steps = state.sim.steps;
+
+      if (stream.length === 0) {
+        wrap.innerHTML = `<div class="text-xs text-[var(--muted-foreground)] py-3">Empty input stream — type 0s and 1s or click <strong>Random</strong> to simulate.</div>`;
+        return;
+      }
+
+      // Pack match spans into non-colliding horizontal bracket lanes
+      const spans = [...state.sim.matchSpans].sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+      const lanes = [];
+      for (const sp of spans) {
+        let placed = false;
+        for (let l = 0; l < lanes.length; l++) {
+          const last = lanes[l][lanes[l].length - 1];
+          if (sp.start > last.end) {
+            lanes[l].push(sp);
+            sp.lane = l;
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          sp.lane = lanes.length;
+          lanes.push([sp]);
+        }
+      }
+
+      const cellW = 44;
+      const gap = 4;
+      const stepW = cellW + gap;
+      const startPad = 48; // S0 pill
+
+      let html = `<div class="flex items-start gap-1">`;
+      // Initial state chip (step = -1)
+      const isInit = state.step === -1;
+      html += `
+        <button type="button" data-step="-1" class="tape-cell flex flex-col items-center justify-center w-11 h-[74px] rounded-lg border ${isInit ? 'border-[var(--primary)] bg-[var(--primary)]/10 ring-1 ring-[var(--primary)]' : 'border-[var(--border)] bg-[var(--background)]'} shrink-0">
+          <span class="text-xs text-[var(--muted-foreground)]">init</span>
+          <span class="text-xs font-mono font-semibold text-[var(--foreground)] mt-1">${escHtml(stateName(0))}</span>
+          <span class="text-xs font-mono text-[var(--muted-foreground)] mt-0.5">${state.machine === 'moore' ? escHtml(formatOutput(state.fsm.states[0].output, state.fsm.patterns)) : '—'}</span>
+        </button>
+      `;
+
+      for (let t = 0; t < steps.length; t++) {
+        const s = steps[t];
+        const isCurrent = t === state.step;
+        const isPast = state.step >= 0 && t < state.step;
+        const hasMatch = s.matched.length > 0;
+        const outStr = formatOutput(s.matched, state.fsm.patterns);
+        const col = outputColor(s.matched, palette);
+
+        html += `
+          <button type="button" data-step="${t}" class="tape-cell flex flex-col items-center justify-between w-[44px] h-[74px] py-1 px-0.5 rounded-lg border shrink-0
+            ${isCurrent ? 'border-[var(--primary)] bg-[var(--primary)]/[0.12] ring-2 ring-[var(--primary)]/40' : hasMatch && t <= state.step ? 'border-[var(--success)]/70 bg-[var(--success)]/10' : isPast ? 'border-[var(--border)] bg-[var(--background)]' : 'border-[var(--border)] bg-[var(--background)]/50 opacity-85'}">
+            <span class="text-xs font-mono text-[var(--muted-foreground)] leading-none">t${t}</span>
+            <span class="text-sm font-mono font-bold text-[var(--foreground)] leading-none">${s.bit}</span>
+            <span class="text-xs font-mono font-semibold leading-none px-1 rounded truncate max-w-[40px]" style="color:${hasMatch ? col : palette.muted}">${escHtml(outStr)}</span>
+          </button>
+        `;
+      }
+      html += `</div>`;
+
+      // Draw crisp SVG overlapping match brackets underneath the tape
+      if (spans.length > 0) {
+        const totalW = startPad + steps.length * stepW;
+        const laneH = 22;
+        const svgH = lanes.length * laneH + 6;
+        let paths = '';
+        for (const sp of spans) {
+          const x1 = startPad + sp.start * stepW + 4;
+          const x2 = startPad + sp.end * stepW + cellW - 4;
+          const y = sp.lane * laneH + 6;
+          const col = patternColor(sp.patIdx, palette);
+          const lbl = state.fsm.patterns[sp.patIdx].label;
+          const active = sp.end <= state.step;
+          const opacity = active ? 1 : 0.35;
+          paths += `
+            <g opacity="${opacity}">
+              <path d="M ${x1} ${y} L ${x1} ${y + 6} L ${x2} ${y + 6} L ${x2} ${y}" fill="none" stroke="${col}" stroke-width="${sp.end === state.step ? 2.6 : 2}" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="${(x1 + x2) / 2 - 14}" y="${y + 7}" width="28" height="14" rx="4" fill="${palette.card}" />
+              <text x="${(x1 + x2) / 2}" y="${y + 18}" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600" fill="${col}">${escHtml(lbl)}</text>
+            </g>
+          `;
+        }
+        html += `<svg width="${totalW}" height="${svgH}" class="block mt-0.5">${paths}</svg>`;
+      }
+
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopPlay();
+          state.step = Number(btn.dataset.step);
+          renderAll();
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Geometry & Layout Helpers for Clean State Diagram SVG
+    // -------------------------------------------------------------------------
+    function computeStateLayout(fsm) {
+      const states = fsm.states;
+      const n = states.length;
+      const depth = new Array(n).fill(-1);
+      const q = [0];
+      depth[0] = 0;
+
+      // Shortest BFS depth from S0
+      while (q.length > 0) {
+        const u = q.shift();
+        for (const bit of ['0', '1']) {
+          const v = states[u].transitions[bit].to;
+          if (depth[v] === -1) {
+            depth[v] = depth[u] + 1;
+            q.push(v);
+          }
+        }
+      }
+      for (let i = 0; i < n; i++) if (depth[i] === -1) depth[i] = 0;
+
+      // Group nodes by depth column
+      const cols = new Map();
+      let maxCol = 0;
+      for (let i = 0; i < n; i++) {
+        const c = depth[i];
+        maxCol = Math.max(maxCol, c);
+        if (!cols.has(c)) cols.set(c, []);
+        cols.get(c).push(i);
+      }
+
+      const dx = n <= 5 ? 198 : (n <= 8 ? 192 : 182);
+      const dy = fsm.machine === 'moore' ? 174 : 154;
+      const basePos = {};
+
+      for (let c = 0; c <= maxCol; c++) {
+        const ids = cols.get(c) || [];
+        // Keep Moore accepting states gently centered/sorted consistently
+        ids.sort((a, b) => a - b);
+        const h = (ids.length - 1) * dy;
+        ids.forEach((id, r) => {
+          basePos[id] = {
+            x: c * dx,
+            y: r * dy - h / 2,
+          };
+        });
+      }
+
+      // Apply manual user drag offsets
+      const pos = {};
+      for (let i = 0; i < n; i++) {
+        const off = state.nodeOffsets[i] || { x: 0, y: 0 };
+        pos[i] = { x: basePos[i].x + off.x, y: basePos[i].y + off.y };
+      }
+
+      return { pos, depth, maxCol };
+    }
+
+    function cubicPt(p0, p1, p2, p3, t) {
+      const m = 1 - t;
+      return {
+        x: m * m * m * p0.x + 3 * m * m * t * p1.x + 3 * m * t * t * p2.x + t * t * t * p3.x,
+        y: m * m * m * p0.y + 3 * m * m * t * p1.y + 3 * m * t * t * p2.y + t * t * t * p3.y,
+      };
+    }
+
+    function quadPt(p0, p1, p2, t) {
+      const m = 1 - t;
+      return {
+        x: m * m * p0.x + 2 * m * t * p1.x + t * t * p2.x,
+        y: m * m * p0.y + 2 * m * t * p1.y + t * t * p2.y,
+      };
+    }
+
+    function normVec(vx, vy) {
+      const d = Math.hypot(vx, vy) || 1;
+      return { x: vx / d, y: vy / d };
+    }
+
+    function arrowHead(tip, dir, size, color) {
+      const px = -dir.y;
+      const py = dir.x;
+      const b1x = tip.x - dir.x * size + px * (size * 0.56);
+      const b1y = tip.y - dir.y * size + py * (size * 0.56);
+      const b2x = tip.x - dir.x * size - px * (size * 0.56);
+      const b2y = tip.y - dir.y * size - py * (size * 0.56);
+      return `<polygon points="${tip.x.toFixed(1)},${tip.y.toFixed(1)} ${b1x.toFixed(1)},${b1y.toFixed(1)} ${b2x.toFixed(1)},${b2y.toFixed(1)}" fill="${color}"/>`;
+    }
+
+    // -------------------------------------------------------------------------
+    // Render 1: Clean Interactive State Diagram (SVG)
+    // -------------------------------------------------------------------------
+    function renderStateDiagram() {
+      const svg = document.getElementById('diagramSvg');
+      const palette = getPalette();
+      const fsm = state.fsm;
+      const isMoore = fsm.machine === 'moore';
+      const R = isMoore ? 34 : 30;
+      const badgeExtraBottom = isMoore && state.showHints ? 26 : 0;
+
+      const { pos, depth } = computeStateLayout(fsm);
+
+      // Build obstacle bounding boxes for all nodes (circle + optional Moore prefix badge)
+      const nodeBoxes = fsm.states.map((st) => {
+        const p = pos[st.id];
+        const hasBadge = isMoore && state.showHints && st.id !== 0;
+        const hintShort = hasBadge ? (st.output.length > 0 ? `✓ ${st.hint}` : st.hint) : '';
+        const bw = hasBadge ? Math.max(26, hintShort.length * 7.6 + 10) : 0;
+        return {
+          id: st.id,
+          x: p.x,
+          y: p.y,
+          left: p.x - Math.max(R, bw / 2) - 4,
+          right: p.x + Math.max(R, bw / 2) + 4,
+          top: p.y - R - 4,
+          bottom: p.y + R + (hasBadge ? 25 : 4),
+        };
+      });
+
+      // Determine active state & active transition from simulation cursor
+      const curStep = state.step >= 0 ? state.sim.steps[state.step] : null;
+      const activeStateId = curStep ? curStep.to : fsm.startId;
+      const activeEdgeKey = curStep ? `${curStep.from}->${curStep.to}:${curStep.bit}` : null;
+
+      // Group edges by (u, v) and optionally merge 0 & 1 when identical output
+      const edgeList = [];
+      for (const st of fsm.states) {
+        const t0 = st.transitions['0'];
+        const t1 = st.transitions['1'];
+        const o0 = formatOutput(t0.out, fsm.patterns);
+        const o1 = formatOutput(t1.out, fsm.patterns);
+        const sameTarget = t0.to === t1.to;
+        const sameOut = isMoore || o0 === o1;
+
+        if (state.mergeEdges && sameTarget && sameOut) {
+          edgeList.push({
+            from: st.id,
+            to: t0.to,
+            bits: ['0', '1'],
+            outIndices: t0.out,
+            label: isMoore ? '0,1' : `0,1 / ${o0}`,
+            isActive: curStep && curStep.from === st.id && curStep.to === t0.to,
+            isMatch: !isMoore && t0.out.length > 0,
+            pairIdx: 0,
+            pairCount: 1,
+          });
+        } else {
+          const pc = sameTarget ? 2 : 1;
+          edgeList.push({
+            from: st.id,
+            to: t0.to,
+            bits: ['0'],
+            outIndices: t0.out,
+            label: isMoore ? '0' : `0 / ${o0}`,
+            isActive: activeEdgeKey === `${st.id}->${t0.to}:0`,
+            isMatch: !isMoore && t0.out.length > 0,
+            pairIdx: 0,
+            pairCount: pc,
+          });
+          edgeList.push({
+            from: st.id,
+            to: t1.to,
+            bits: ['1'],
+            outIndices: t1.out,
+            label: isMoore ? '1' : `1 / ${o1}`,
+            isActive: activeEdgeKey === `${st.id}->${t1.to}:1`,
+            isMatch: !isMoore && t1.out.length > 0,
+            pairIdx: sameTarget ? 1 : 0,
+            pairCount: pc,
+          });
+        }
+      }
+
+      // Compute reverse-pair lookup so A->B and B->A gently separate
+      const hasEdge = new Set(edgeList.map((e) => `${e.from}->${e.to}`));
+
+      // Build edge SVG geometry + collect label pill boxes for collision nudging
+      const edgeShapes = [];
+      const labels = [];
+
+      // Stagger counters so overlapping arcs stack cleanly in lanes
+      let backTopCounter = 0;
+      let backBotCounter = 0;
+      let skipCounter = 0;
+      let vertCounter = 0;
+
+      // Track all coordinates for tight dynamic SVG viewBox
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      const expandBox = (x, y, pad = 28) => {
+        if (x - pad < minX) minX = x - pad;
+        if (x + pad > maxX) maxX = x + pad;
+        if (y - pad < minY) minY = y - pad;
+        if (y + pad > maxY) maxY = y + pad;
+      };
+
+      nodeBoxes.forEach((b) => {
+        expandBox(b.left, b.top, 20);
+        expandBox(b.right, b.bottom, 20);
+      });
+      // Reserve space for Start arrow on left of S0
+      expandBox(pos[0].x - R - 54, pos[0].y, 20);
+
+      // Helper: find vertical obstacle extremes for nodes horizontally between xA and xB
+      const horizontalBandExtremes = (xA, xB, uId, vId) => {
+        const lo = Math.min(xA, xB) - 10;
+        const hi = Math.max(xA, xB) + 10;
+        let topMin = Math.min(pos[uId].y, pos[vId].y) - R;
+        let botMax = Math.max(pos[uId].y, pos[vId].y) + R + badgeExtraBottom;
+        let hasMiddle = false;
+        for (const b of nodeBoxes) {
+          if (b.id === uId || b.id === vId) continue;
+          if (b.x >= lo && b.x <= hi) {
+            hasMiddle = true;
+            if (b.top < topMin) topMin = b.top;
+            if (b.bottom > botMax) botMax = b.bottom;
+          }
+        }
+        return { topMin, botMax, hasMiddle };
+      };
+
+      // Helper: check if quadratic curve samples clear intermediate nodes (excluding u, v)
+      const curveClearOfNodes = (p0, ctrl, p2, uId, vId) => {
+        for (let s = 1; s <= 9; s++) {
+          const pt = quadPt(p0, ctrl, p2, s / 10);
+          for (const b of nodeBoxes) {
+            if (b.id === uId || b.id === vId) continue;
+            if (pt.x > b.left - 8 && pt.x < b.right + 8 && pt.y > b.top - 8 && pt.y < b.bottom + 8) {
+              return false;
+            }
+          }
+        }
+        return true;
+      };
+
+      for (const e of edgeList) {
+        const pU = pos[e.from];
+        const pV = pos[e.to];
+        const isMatch = e.isMatch;
+        const baseColor = e.isActive
+          ? palette.primary
+          : isMatch
+            ? outputColor(e.outIndices, palette)
+            : palette.muted;
+        const strokeW = e.isActive ? 3 : (isMatch ? 2.2 : 1.65);
+        const opacity = e.isActive ? 1 : (isMatch ? 0.95 : 0.78);
+
+        if (e.from === e.to) {
+          // Self-loop teardrop (top by default, bottom for second parallel self-loop)
+          const dirY = e.pairIdx === 1 ? 1 : -1;
+          const a1 = dirY * -1 * (Math.PI * 0.34);
+          const a2 = dirY * -1 * (Math.PI * 0.66);
+          const p0 = { x: pU.x + Math.cos(a2) * R, y: pU.y + Math.sin(a2) * R };
+          const p3 = { x: pU.x + Math.cos(a1) * R, y: pU.y + Math.sin(a1) * R };
+          const loopH = R + (dirY === 1 && isMoore && state.showHints ? 74 : 54);
+          const c1 = { x: pU.x - 36, y: pU.y + dirY * loopH };
+          const c2 = { x: pU.x + 36, y: pU.y + dirY * loopH };
+          const mid = cubicPt(p0, c1, c2, p3, 0.5);
+          const endDir = normVec(p3.x - c2.x, p3.y - c2.y);
+
+          expandBox(c1.x, c1.y, 20);
+          expandBox(c2.x, c2.y, 20);
+          expandBox(mid.x, mid.y + dirY * 14, 24);
+
+          edgeShapes.push({
+            path: `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${p3.x.toFixed(1)} ${p3.y.toFixed(1)}`,
+            tip: p3,
+            dir: endDir,
+            color: baseColor,
+            strokeW,
+            opacity,
+            active: e.isActive,
+          });
+          labels.push({
+            x: mid.x,
+            y: mid.y + dirY * 13,
+            text: e.label,
+            color: e.isActive ? palette.primary : (isMatch ? outputColor(e.outIndices, palette) : palette.fg),
+            borderColor: e.isActive ? palette.primary : (isMatch ? outputColor(e.outIndices, palette) : palette.border),
+            active: e.isActive,
+            isMatch,
+            isSelf: true,
+          });
+          continue;
+        }
+
+        const dx = pV.x - pU.x;
+        const dy = pV.y - pU.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const nx = -uy;
+        const ny = ux;
+
+        const hasReverse = hasEdge.has(`${e.to}->${e.from}`);
+        const dDiff = depth[e.to] - depth[e.from];
+        let mx = (pU.x + pV.x) / 2;
+        let my = (pU.y + pV.y) / 2;
+
+        if (e.pairCount === 2) {
+          const curve = e.pairIdx === 0 ? -42 : 42;
+          mx += nx * curve;
+          my += ny * curve;
+        } else if (dDiff === 0) {
+          // Same-column vertical edge: route clearly outside any intermediate sibling nodes
+          const minYCol = Math.min(pU.y, pV.y);
+          const maxYCol = Math.max(pU.y, pV.y);
+          const blocked = nodeBoxes.some(
+            (b) => b.id !== e.from && b.id !== e.to && Math.abs(b.x - pU.x) < R + 12 && b.y > minYCol && b.y < maxYCol
+          );
+          const dirX = (e.from < e.to ? 1 : -1) * (blocked ? 1 : 1);
+          const lane = vertCounter % 2;
+          vertCounter++;
+          const bowX = blocked ? (96 + lane * 26) : (56 + lane * 18);
+          mx = pU.x + dirX * bowX;
+          my = (pU.y + pV.y) / 2;
+        } else if (dDiff === 1 && !hasReverse) {
+          // Clean adjacent forward edge — nudge softly if it crosses another node
+          const p0t = { x: pU.x + ux * R, y: pU.y + uy * R };
+          const p2t = { x: pV.x - ux * R, y: pV.y - uy * R };
+          if (!curveClearOfNodes(p0t, { x: mx, y: my }, p2t, e.from, e.to)) {
+            const side = my <= 0 ? -1 : 1;
+            mx += nx * (side * 64);
+            my += ny * (side * 64);
+          }
+        } else if (dDiff === 1 && hasReverse) {
+          const curve = -28;
+          mx += nx * curve;
+          my += ny * curve;
+        } else if (dDiff > 1) {
+          // Skip-forward edge: hop cleanly ABOVE all intermediate nodes
+          const { topMin } = horizontalBandExtremes(pU.x, pV.x, e.from, e.to);
+          const lane = skipCounter % 3;
+          skipCounter++;
+          const targetMidY = topMin - 58 - lane * 28;
+          // Quadratic curve midpoint is 0.25*p0 + 0.5*ctrl + 0.25*p2 -> solve ctrl.y
+          const avgY = (pU.y + pV.y) / 2;
+          const ctrlY = Math.min(avgY - 68, 2 * targetMidY - avgY);
+          mx = (pU.x + pV.x) / 2;
+          my = ctrlY;
+        } else if (dDiff < 0) {
+          // Back-edge: choose above vs below depending on node positions, always clearing badges!
+          const span = Math.abs(dDiff);
+          if (span === 1 && hasReverse && Math.abs(pU.y - pV.y) < 12) {
+            mx += nx * -44;
+            my += ny * -44;
+          } else {
+            const { topMin, botMax, hasMiddle } = horizontalBandExtremes(pU.x, pV.x, e.from, e.to);
+            const avgY = (pU.y + pV.y) / 2;
+            const goTop = !hasMiddle && avgY < -8;
+            if (goTop) {
+              const lane = backTopCounter % 3;
+              backTopCounter++;
+              const targetMidY = topMin - 54 - lane * 28;
+              my = Math.min(avgY - 64, 2 * targetMidY - avgY);
+            } else {
+              const lane = backBotCounter % 3;
+              backBotCounter++;
+              const extra = isMoore && state.showHints ? 68 : 54;
+              const targetMidY = botMax + extra + lane * 28;
+              my = Math.max(avgY + 68, 2 * targetMidY - avgY);
+            }
+            mx = (pU.x + pV.x) / 2;
+          }
+        }
+
+        // Exact perimeter start/end along tangent to control point
+        let startDir = normVec(mx - pU.x, my - pU.y);
+        let endDir = normVec(pV.x - mx, pV.y - my);
+        let p0 = { x: pU.x + startDir.x * R, y: pU.y + startDir.y * R };
+        let p2 = { x: pV.x - endDir.x * (R + 2), y: pV.y - endDir.y * (R + 2) };
+
+        // Final clearance safety check: if curve still grazes an intermediate node, bow outward
+        if (!curveClearOfNodes(p0, { x: mx, y: my }, p2, e.from, e.to)) {
+          const pushDir = my >= (pU.y + pV.y) / 2 ? 1 : -1;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            if (dDiff === 0) mx += (mx >= pU.x ? 1 : -1) * 32;
+            else my += pushDir * 36;
+            startDir = normVec(mx - pU.x, my - pU.y);
+            endDir = normVec(pV.x - mx, pV.y - my);
+            p0 = { x: pU.x + startDir.x * R, y: pU.y + startDir.y * R };
+            p2 = { x: pV.x - endDir.x * (R + 2), y: pV.y - endDir.y * (R + 2) };
+            if (curveClearOfNodes(p0, { x: mx, y: my }, p2, e.from, e.to)) break;
+          }
+        }
+
+        const mid = quadPt(p0, { x: mx, y: my }, p2, 0.5);
+
+        expandBox(mid.x, mid.y, 28);
+        // Include peak control offset bounds safely
+        const qPt1 = quadPt(p0, { x: mx, y: my }, p2, 0.25);
+        const qPt2 = quadPt(p0, { x: mx, y: my }, p2, 0.75);
+        expandBox(qPt1.x, qPt1.y, 18);
+        expandBox(qPt2.x, qPt2.y, 18);
+
+        edgeShapes.push({
+          path: `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`,
+          tip: p2,
+          dir: endDir,
+          color: baseColor,
+          strokeW,
+          opacity,
+          active: e.isActive,
+        });
+        labels.push({
+          x: mid.x,
+          y: mid.y,
+          text: e.label,
+          color: e.isActive ? palette.primary : (isMatch ? outputColor(e.outIndices, palette) : palette.fg),
+          borderColor: e.isActive ? palette.primary : (isMatch ? outputColor(e.outIndices, palette) : palette.border),
+          active: e.isActive,
+          isMatch,
+          isSelf: false,
+          // Keep candidate fallback points along the curve for node-free positioning
+          samples: [0.5, 0.42, 0.58, 0.34, 0.66].map((t) => quadPt(p0, { x: mx, y: my }, p2, t)),
+        });
+      }
+
+      // First try picking the curve sample farthest from all node boxes for each non-self label
+      for (const l of labels) {
+        if (l.isSelf || !l.samples) continue;
+        const hw = Math.max(24, l.text.length * 8 + 12) / 2;
+        const hh = 11;
+        const minClear = (pt) => {
+          let best = Infinity;
+          for (const b of nodeBoxes) {
+            const dx = Math.max(b.left - (pt.x + hw), (pt.x - hw) - b.right, 0);
+            const dy = Math.max(b.top - (pt.y + hh), (pt.y - hh) - b.bottom, 0);
+            const d = (dx === 0 && dy === 0) ? -10 : Math.hypot(dx, dy);
+            if (d < best) best = d;
+          }
+          return best;
+        };
+        let bestPt = l.samples[0];
+        let bestClear = minClear(bestPt);
+        if (bestClear < 6) {
+          for (const sp of l.samples.slice(1)) {
+            const c = minClear(sp);
+            if (c > bestClear) {
+              bestClear = c;
+              bestPt = sp;
+            }
+          }
+          l.x = bestPt.x;
+          l.y = bestPt.y;
+        }
+      }
+
+      // Multi-pass relaxation: push labels clear of BOTH node boxes AND other labels
+      for (let pass = 0; pass < 8; pass++) {
+        // 1. Repel from all node boxes (circles + Moore prefix badges)
+        for (const l of labels) {
+          const hw = Math.max(24, l.text.length * 8 + 12) / 2 + 4;
+          const hh = 14;
+          for (const b of nodeBoxes) {
+            const overlapX = Math.min(l.x + hw, b.right) - Math.max(l.x - hw, b.left);
+            const overlapY = Math.min(l.y + hh, b.bottom) - Math.max(l.y - hh, b.top);
+            if (overlapX > 0 && overlapY > 0) {
+              if (overlapY <= overlapX) {
+                const cy = (b.top + b.bottom) / 2;
+                l.y += (l.y <= cy ? -overlapY - 2 : overlapY + 2);
+              } else {
+                const cx = (b.left + b.right) / 2;
+                l.x += (l.x <= cx ? -overlapX - 2 : overlapX + 2);
+              }
+            }
+          }
+        }
+        // 2. Repel overlapping label pills from each other
+        for (let i = 0; i < labels.length; i++) {
+          for (let j = i + 1; j < labels.length; j++) {
+            const a = labels[i], b = labels[j];
+            const minW = (Math.max(24, a.text.length * 8 + 12) + Math.max(24, b.text.length * 8 + 12)) / 2 + 6;
+            const minH = 26;
+            const ox = minW - Math.abs(a.x - b.x);
+            const oy = minH - Math.abs(a.y - b.y);
+            if (ox > 0 && oy > 0) {
+              const pushY = oy / 2 + 1;
+              if (a.y <= b.y) { a.y -= pushY; b.y += pushY; }
+              else { a.y += pushY; b.y -= pushY; }
+            }
+          }
+        }
+      }
+      labels.forEach((l) => {
+        const hw = Math.max(24, l.text.length * 8 + 12) / 2;
+        expandBox(l.x - hw, l.y - 12, 12);
+        expandBox(l.x + hw, l.y + 12, 12);
+      });
+
+      const pad = 24;
+      const vbX = Math.floor(minX - pad);
+      const vbY = Math.floor(minY - pad);
+      const vbW = Math.ceil(maxX - minX + pad * 2);
+      const vbH = Math.ceil(maxY - minY + pad * 2);
+
+      svg.setAttribute('viewBox', `${vbX} ${vbY} ${vbW} ${vbH}`);
+      svg.setAttribute('width', Math.round(vbW * state.zoom));
+      svg.setAttribute('height', Math.round(vbH * state.zoom));
+
+      let out = '';
+
+      // 1. Start arrow into S0
+      const s0 = pos[0];
+      const saStart = { x: s0.x - R - 46, y: s0.y };
+      const saEnd = { x: s0.x - R - 2, y: s0.y };
+      out += `
+        <g>
+          <line x1="${saStart.x}" y1="${saStart.y}" x2="${saEnd.x}" y2="${saEnd.y}" stroke="${palette.fg}" stroke-width="2" />
+          ${arrowHead(saEnd, { x: 1, y: 0 }, 9, palette.fg)}
+          <text x="${saStart.x - 4}" y="${saStart.y - 8}" text-anchor="start" font-size="12" font-weight="600" fill="${palette.muted}">Start</text>
+        </g>
+      `;
+
+      // 2. Inactive edges first, then active edges on top
+      const sortedEdges = [...edgeShapes].sort((a, b) => Number(a.active) - Number(b.active));
+      for (const es of sortedEdges) {
+        out += `
+          <g opacity="${es.opacity}">
+            <path d="${es.path}" fill="none" stroke="${es.color}" stroke-width="${es.strokeW}" stroke-linecap="round" />
+            ${arrowHead(es.tip, es.dir, es.active ? 10.5 : 8.5, es.color)}
+          </g>
+        `;
+      }
+
+      // 3. State nodes (draggable!)
+      for (const st of fsm.states) {
+        const p = pos[st.id];
+        const isActive = st.id === activeStateId;
+        const isAccept = isMoore && st.output.length > 0;
+        const acceptCol = isAccept ? outputColor(st.output, palette) : palette.primary;
+        const name = stateName(st.id);
+        const outTxt = formatOutput(st.output, fsm.patterns);
+        const strokeCol = isActive ? palette.primary : (isAccept ? acceptCol : palette.border);
+        const strokeW = isActive ? 3 : (isAccept ? 2.4 : 1.8);
+
+        out += `<g class="svg-node" data-node-id="${st.id}" transform="translate(${p.x.toFixed(1)}, ${p.y.toFixed(1)})">`;
+        if (isActive) {
+          out += `<circle r="${R + 7}" fill="none" stroke="${palette.primary}" stroke-width="2.2" class="active-pulse" />`;
+        }
+        // Main state circle
+        out += `<circle r="${R}" fill="${isActive ? palette.secondary : palette.card}" stroke="${strokeCol}" stroke-width="${strokeW}" />`;
+        // Moore double circle for accepting states
+        if (isAccept) {
+          out += `<circle r="${R - 5.5}" fill="none" stroke="${acceptCol}" stroke-width="1.5" opacity="0.85" />`;
+        }
+
+        if (isMoore) {
+          out += `<line x1="${-(R - 10)}" y1="1" x2="${R - 10}" y2="1" stroke="${palette.border}" stroke-width="1.1" />`;
+          out += `<text y="-6" text-anchor="middle" font-size="14" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${palette.fg}">${escHtml(name)}</text>`;
+          out += `<text y="17" text-anchor="middle" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${isAccept ? acceptCol : palette.muted}">${escHtml(outTxt)}</text>`;
+        } else {
+          const yName = state.showHints ? -4 : 5;
+          out += `<text y="${yName}" text-anchor="middle" font-size="14" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${palette.fg}">${escHtml(name)}</text>`;
+          if (state.showHints) {
+            const hintShort = st.hint.length > 7 ? st.hint.slice(0, 6) + '…' : st.hint;
+            out += `<text y="13" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${palette.muted}">${escHtml(hintShort)}</text>`;
+          }
+        }
+
+        // Subtle prefix badge below Moore node when hints are enabled
+        if (isMoore && state.showHints && st.id !== 0) {
+          const hintShort = isAccept ? `✓ ${st.hint}` : st.hint;
+          const bw = Math.max(26, hintShort.length * 7.6 + 10);
+          out += `<rect x="${-bw / 2}" y="${R + 5}" width="${bw}" height="17" rx="5" fill="${palette.card}" stroke="${isAccept ? acceptCol : palette.border}" stroke-width="1" />`;
+          out += `<text y="${R + 17.5}" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${isAccept ? acceptCol : palette.muted}">${escHtml(hintShort)}</text>`;
+        }
+
+        out += `</g>`;
+      }
+
+      // 4. Edge label pills (drawn LAST so text is always 100% legible above lines)
+      const sortedLabels = [...labels].sort((a, b) => Number(a.active) - Number(b.active));
+      for (const l of sortedLabels) {
+        const w = Math.max(24, l.text.length * 8 + 12);
+        const h = 20;
+        out += `
+          <g transform="translate(${l.x.toFixed(1)}, ${l.y.toFixed(1)})">
+            <rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="6" fill="${l.active ? palette.primary : palette.card}" stroke="${l.borderColor}" stroke-width="${l.active || l.isMatch ? 1.5 : 1}" />
+            <text y="4" text-anchor="middle" font-size="12" font-weight="${l.active || l.isMatch ? 700 : 500}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${l.active ? palette.primaryFg : l.color}">${escHtml(l.text)}</text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = out;
+      bindNodeDrag(svg);
+    }
+
+    function bindNodeDrag(svg) {
+      let dragging = null;
+      const toSvgCoords = (ev) => {
+        const pt = svg.createSVGPoint();
+        pt.x = ev.clientX;
+        pt.y = ev.clientY;
+        const ctm = svg.getScreenCTM();
+        return ctm ? pt.matrixTransform(ctm.inverse()) : { x: 0, y: 0 };
+      };
+
+      svg.querySelectorAll('.svg-node').forEach((g) => {
+        g.addEventListener('pointerdown', (ev) => {
+          ev.stopPropagation();
+          const id = Number(g.dataset.nodeId);
+          const p = toSvgCoords(ev);
+          const prev = state.nodeOffsets[id] || { x: 0, y: 0 };
+          dragging = { id, startX: p.x, startY: p.y, origX: prev.x, origY: prev.y };
+          g.setPointerCapture(ev.pointerId);
+        });
+        g.addEventListener('pointermove', (ev) => {
+          if (!dragging || dragging.id !== Number(g.dataset.nodeId)) return;
+          const p = toSvgCoords(ev);
+          state.nodeOffsets[dragging.id] = {
+            x: dragging.origX + (p.x - dragging.startX),
+            y: dragging.origY + (p.y - dragging.startY),
+          };
+          renderStateDiagram();
+        });
+        g.addEventListener('pointerup', () => { dragging = null; });
+        g.addEventListener('pointercancel', () => { dragging = null; });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Render 2: Easily Understandable Tree Views (State Expansion Tree + Trie)
+    // -------------------------------------------------------------------------
+    function renderTreeView() {
+      const sub = document.getElementById('treeSubtitle');
+      if (state.treeMode === 'state') {
+        sub.textContent = 'Binary State Decision Tree expanded from reset state. Every reachable state expands once; repeated targets become clean loop-back pills (↺ reset, ↻ reuse).';
+        renderStateExpansionTree();
+      } else {
+        sub.textContent = 'Pattern Prefix Trie showing shared prefixes across multiple sequences and how wildcard X expands to match both 0 and 1.';
+        renderPatternTrie();
+      }
+    }
+
+    function renderStateExpansionTree() {
+      const svg = document.getElementById('treeSvg');
+      const palette = getPalette();
+      const fsm = state.fsm;
+      const isMoore = fsm.machine === 'moore';
+
+      // Active simulation trace set: edges traversed so far & current active state
+      const visitedEdges = new Set();
+      let activeStepInfo = null;
+      if (state.step >= 0) {
+        for (let t = 0; t <= state.step; t++) {
+          const s = state.sim.steps[t];
+          visitedEdges.add(`${s.from}:${s.bit}`);
+          if (t === state.step) activeStepInfo = s;
+        }
+      }
+
+      // Build planar BFS-expanded tree: each state ID is expanded at most once
+      const expanded = new Set([fsm.startId]);
+      let nextTid = 1;
+      const buildNode = (sid, parentEdgeBit = null, fromSid = null, edgeOut = [], depth = 0) => {
+        const node = {
+          tid: nextTid++,
+          sid,
+          depth,
+          fromSid,
+          parentEdgeBit,
+          edgeOut,
+          isRef: false,
+          children: [],
+        };
+        if (depth >= 8) return node;
+        for (const bit of ['0', '1']) {
+          const tr = fsm.states[sid].transitions[bit];
+          if (expanded.has(tr.to)) {
+            node.children.push({
+              tid: nextTid++,
+              sid: tr.to,
+              depth: depth + 1,
+              fromSid: sid,
+              parentEdgeBit: bit,
+              edgeOut: tr.out,
+              isRef: true,
+              children: [],
+            });
+          } else {
+            expanded.add(tr.to);
+            node.children.push(buildNode(tr.to, bit, sid, tr.out, depth + 1));
+          }
+        }
+        return node;
+      };
+
+      const root = buildNode(fsm.startId);
+
+      // Assign tidy left-to-right tree coordinates (leaf y stacking, parents centered)
+      const colW = 148;
+      const startX = 52;
+      const leafH = 52;
+      let cursorY = 0;
+      let maxDepth = 0;
+      const nodes = [];
+      const edges = [];
+
+      const layout = (node) => {
+        maxDepth = Math.max(maxDepth, node.depth);
+        node.x = node.depth * colW + startX;
+        if (node.children.length === 0) {
+          node.y = cursorY * leafH + 46;
+          cursorY++;
+        } else {
+          node.children.forEach(layout);
+          node.y = (node.children[0].y + node.children[node.children.length - 1].y) / 2;
+          node.children.forEach((ch) => edges.push({ from: node, to: ch }));
+        }
+        nodes.push(node);
+      };
+      layout(root);
+
+      const width = maxDepth * colW + startX + 76;
+      const height = Math.max(240, cursorY * leafH + 42);
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.setAttribute('width', width);
+      svg.setAttribute('height', height);
+      svg.style.maxWidth = '100%';
+      svg.style.height = 'auto';
+
+      let out = '';
+
+      // Column depth header guides (very clean visual hierarchy!)
+      for (let d = 0; d <= maxDepth; d++) {
+        const cx = d * colW + startX;
+        out += `<text x="${cx}" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="${palette.muted}">${d === 0 ? 'Root' : `Depth ${d}`}</text>`;
+        if (d > 0) {
+          out += `<line x1="${cx - colW / 2}" y1="26" x2="${cx - colW / 2}" y2="${height - 14}" stroke="${palette.border}" stroke-width="1" stroke-dasharray="3 5" opacity="0.55" />`;
+        }
+      }
+
+      // Draw tree branches
+      for (const { from, to } of edges) {
+        const bit = to.parentEdgeBit;
+        const isCurrentEdge = activeStepInfo && activeStepInfo.from === from.sid && activeStepInfo.bit === bit;
+        const wasVisited = visitedEdges.has(`${from.sid}:${bit}`);
+        const isMatchEdge = !isMoore && to.edgeOut.length > 0;
+        const col = isCurrentEdge
+          ? palette.primary
+          : isMatchEdge
+            ? outputColor(to.edgeOut, palette)
+            : wasVisited
+              ? palette.primary
+              : palette.muted;
+        const sw = isCurrentEdge ? 3 : (isMatchEdge || wasVisited ? 2.1 : 1.4);
+
+        const x1 = from.x + 28;
+        const y1 = from.y;
+        const x2 = to.isRef ? to.x - 42 : to.x - 28;
+        const y2 = to.y;
+        const mx = (x1 + x2) / 2;
+
+        out += `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="${sw}" ${to.isRef && !isCurrentEdge && !isMatchEdge ? 'stroke-dasharray="5 3"' : ''} opacity="${isCurrentEdge || isMatchEdge || wasVisited ? 1 : 0.7}" />`;
+
+        // Branch label pill
+        const lbl = isMoore
+          ? bit
+          : `${bit} / ${formatOutput(to.edgeOut, fsm.patterns)}`;
+        const lw = Math.max(22, lbl.length * 7.8 + 10);
+        const ly = (y1 + y2) / 2;
+        out += `
+          <g transform="translate(${mx}, ${ly})">
+            <rect x="${-lw / 2}" y="-10" width="${lw}" height="20" rx="5" fill="${isCurrentEdge ? palette.primary : palette.card}" stroke="${isCurrentEdge || isMatchEdge ? col : palette.border}" stroke-width="${isCurrentEdge || isMatchEdge ? 1.5 : 1}" />
+            <text y="4" text-anchor="middle" font-size="12" font-weight="${isCurrentEdge || isMatchEdge ? 700 : 500}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${isCurrentEdge ? palette.primaryFg : (isMatchEdge ? col : palette.fg)}">${escHtml(lbl)}</text>
+          </g>
+        `;
+      }
+
+      // Draw tree nodes & loop-back reference pills
+      for (const n of nodes) {
+        const st = fsm.states[n.sid];
+        const isAccept = isMoore && st.output.length > 0;
+        const name = stateName(n.sid);
+        const isCurrentNode = activeStepInfo
+          ? (n.sid === activeStepInfo.to && !n.isRef)
+          : (state.step === -1 && n.depth === 0);
+        const isMatch = isAccept || (!isMoore && n.edgeOut.length > 0);
+        const matchCol = isAccept
+          ? outputColor(st.output, palette)
+          : (!isMoore && n.edgeOut.length > 0 ? outputColor(n.edgeOut, palette) : palette.primary);
+
+        if (n.isRef) {
+          const isReset = n.sid === 0;
+          const glyph = isReset ? '↺' : '↻';
+          const pillTxt = `${glyph} ${name}`;
+          const tagSuffix = !isMoore && n.edgeOut.length > 0 ? ` ✓` : '';
+          const full = pillTxt + tagSuffix;
+          const w = Math.max(54, full.length * 8.2 + 16);
+          const col = isMatch ? matchCol : (isReset ? palette.muted : palette.warning);
+
+          out += `
+            <g transform="translate(${n.x}, ${n.y})">
+              <rect x="${-w / 2}" y="-14" width="${w}" height="28" rx="14" fill="${palette.card}" stroke="${col}" stroke-width="1.6" stroke-dasharray="${isReset ? '3 2' : 'none'}" />
+              <text y="4" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${col}">${escHtml(full)}</text>
+            </g>
+          `;
+        } else {
+          const strokeCol = isCurrentNode ? palette.primary : (isAccept ? matchCol : palette.border);
+          out += `
+            <g transform="translate(${n.x}, ${n.y})">
+              ${isCurrentNode ? `<rect x="-32" y="-22" width="64" height="44" rx="14" fill="none" stroke="${palette.primary}" stroke-width="2" class="active-pulse" />` : ''}
+              <rect x="-27" y="-18" width="54" height="36" rx="10" fill="${isCurrentNode ? palette.secondary : palette.card}" stroke="${strokeCol}" stroke-width="${isCurrentNode || isAccept ? 2.4 : 1.7}" />
+              <text y="${isMoore ? -2 : 0}" text-anchor="middle" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${palette.fg}">${escHtml(name)}</text>
+              ${isMoore
+                ? `<text y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${isAccept ? matchCol : palette.muted}">${escHtml(formatOutput(st.output, fsm.patterns))}</text>`
+                : `<text y="12" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${palette.muted}">${escHtml(st.hint.length > 5 ? st.hint.slice(0, 4) + '…' : st.hint)}</text>`}
+            </g>
+          `;
+        }
+      }
+
+      svg.innerHTML = out;
+    }
+
+    function renderPatternTrie() {
+      const svg = document.getElementById('treeSvg');
+      const palette = getPalette();
+      const patterns = state.fsm.patterns;
+
+      // Build trie from patterns over {0, 1, X}
+      let nextId = 1;
+      const root = { id: 0, ch: 'ε', depth: 0, prefix: '', children: {}, matches: [] };
+      patterns.forEach((p, idx) => {
+        let cur = root;
+        for (let i = 0; i < p.pattern.length; i++) {
+          const ch = p.pattern[i];
+          if (!cur.children[ch]) {
+            cur.children[ch] = {
+              id: nextId++,
+              ch,
+              depth: i + 1,
+              prefix: cur.prefix + ch,
+              children: {},
+              matches: [],
+            };
+          }
+          cur = cur.children[ch];
+        }
+        cur.matches.push(idx);
+      });
+
+      // Compute active suffix up to current step for highlighting matching trie prefixes
+      const activeHist = state.step >= 0 ? state.stream.slice(0, state.step + 1) : '';
+      const prefixActive = (triePrefix) => {
+        if (!triePrefix) return true;
+        if (activeHist.length < triePrefix.length) return false;
+        return patternMatchesSlice(triePrefix, activeHist.slice(-triePrefix.length));
+      };
+
+      const colW = 138;
+      const leafH = 66;
+      let cursorY = 0;
+      let maxDepth = 0;
+      const nodes = [];
+      const edges = [];
+
+      const orderKeys = ['0', '1', 'X'];
+      const layout = (node) => {
+        maxDepth = Math.max(maxDepth, node.depth);
+        node.x = node.depth * colW + 58;
+        const keys = orderKeys.filter((k) => node.children[k]);
+        if (keys.length === 0) {
+          node.y = cursorY * leafH + 50;
+          cursorY++;
+        } else {
+          keys.forEach((k) => layout(node.children[k]));
+          const first = node.children[keys[0]];
+          const last = node.children[keys[keys.length - 1]];
+          node.y = (first.y + last.y) / 2;
+          keys.forEach((k) => edges.push({ from: node, to: node.children[k], ch: k }));
+        }
+        nodes.push(node);
+      };
+      layout(root);
+
+      const width = (maxDepth + 1) * colW + 170;
+      const height = Math.max(240, cursorY * leafH + 52);
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.setAttribute('width', width);
+      svg.setAttribute('height', height);
+
+      let out = '';
+
+      // Depth guide headers
+      for (let d = 0; d <= maxDepth; d++) {
+        const cx = d * colW + 58;
+        out += `<text x="${cx}" y="18" text-anchor="middle" font-size="12" font-weight="600" fill="${palette.muted}">${d === 0 ? 'Start' : `Bit ${d}`}</text>`;
+      }
+
+      // Draw edges
+      for (const { from, to, ch } of edges) {
+        const isX = ch === 'X';
+        const isLive = activeHist.length > 0 && prefixActive(to.prefix);
+        const col = isLive ? palette.primary : (isX ? palette.warning : palette.muted);
+        const x1 = from.x + 22;
+        const x2 = to.x - 22;
+        const mx = (x1 + x2) / 2;
+
+        out += `<path d="M ${x1} ${from.y} C ${mx} ${from.y}, ${mx} ${to.y}, ${x2} ${to.y}" fill="none" stroke="${col}" stroke-width="${isLive ? 2.6 : 1.7}" ${isX ? 'stroke-dasharray="5 3"' : ''} />`;
+        const lbl = isX ? 'X (0,1)' : ch;
+        const lw = Math.max(22, lbl.length * 7.6 + 10);
+        out += `
+          <g transform="translate(${mx}, ${(from.y + to.y) / 2})">
+            <rect x="${-lw / 2}" y="-10" width="${lw}" height="20" rx="5" fill="${isLive ? palette.primary : palette.card}" stroke="${col}" stroke-width="1.2" />
+            <text y="4" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${isLive ? palette.primaryFg : col}">${escHtml(lbl)}</text>
+          </g>
+        `;
+      }
+
+      // Draw nodes & match terminals
+      for (const n of nodes) {
+        const isLive = activeHist.length > 0 && prefixActive(n.prefix);
+        const hasMatch = n.matches.length > 0;
+        const col = hasMatch ? outputColor(n.matches, palette) : (isLive ? palette.primary : palette.border);
+
+        out += `<g transform="translate(${n.x}, ${n.y})">`;
+        out += `<circle r="21" fill="${isLive ? palette.secondary : palette.card}" stroke="${col}" stroke-width="${hasMatch || isLive ? 2.4 : 1.6}" />`;
+        out += `<text y="4" text-anchor="middle" font-size="12" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${n.ch === 'X' ? palette.warning : palette.fg}">${escHtml(n.ch)}</text>`;
+
+        if (hasMatch) {
+          const matchNames = n.matches.map((i) => `${patterns[i].label}: ${patterns[i].pattern}`).join(' & ');
+          const modeNote = state.mode === 'overlapping' ? '↻ reuse' : '↺ reset';
+          const badgeTxt = `✓ ${matchNames} (${modeNote})`;
+          const bw = badgeTxt.length * 7.2 + 16;
+          out += `
+            <line x1="21" y1="0" x2="34" y2="0" stroke="${col}" stroke-width="1.8" />
+            <rect x="34" y="-13" width="${bw}" height="26" rx="7" fill="${palette.card}" stroke="${col}" stroke-width="1.6" />
+            <text x="${34 + bw / 2}" y="4" text-anchor="middle" font-size="12" font-weight="600" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${col}">${escHtml(badgeTxt)}</text>
+          `;
+        }
+        out += `</g>`;
+      }
+
+      svg.innerHTML = out;
+    }
+
+    // -------------------------------------------------------------------------
+    // Render 3: Transition Table + Timing Waveform + Trace Log
+    // -------------------------------------------------------------------------
+    function renderTableAndWaveform() {
+      const palette = getPalette();
+      const fsm = state.fsm;
+      const isMoore = fsm.machine === 'moore';
+      const curStep = state.step >= 0 ? state.sim.steps[state.step] : null;
+
+      document.getElementById('tableNotationHint').textContent = isMoore
+        ? 'Moore format: Output depends only on Present State'
+        : 'Mealy format: Next State / Output on transition';
+
+      // Transition Table
+      const tbl = document.getElementById('transitionTable');
+      let th = `
+        <tr class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+          <th class="px-3 py-2 text-left font-semibold">Present State</th>
+          <th class="px-3 py-2 text-left font-semibold">Prefix Meaning</th>
+          ${isMoore ? `<th class="px-3 py-2 text-center font-semibold">Output</th>` : ''}
+          <th class="px-3 py-2 text-center font-semibold">Input = <code class="font-mono text-[var(--foreground)]">0</code></th>
+          <th class="px-3 py-2 text-center font-semibold">Input = <code class="font-mono text-[var(--foreground)]">1</code></th>
+        </tr>
+      `;
+      let rows = '';
+      for (const st of fsm.states) {
+        const isActiveRow = curStep ? curStep.from === st.id : (state.step === -1 && st.id === 0);
+        const t0 = st.transitions['0'];
+        const t1 = st.transitions['1'];
+        const c0Active = curStep && curStep.from === st.id && curStep.bit === '0';
+        const c1Active = curStep && curStep.from === st.id && curStep.bit === '1';
+        const outTxt = formatOutput(st.output, fsm.patterns);
+        const o0Txt = formatOutput(t0.out, fsm.patterns);
+        const o1Txt = formatOutput(t1.out, fsm.patterns);
+
+        rows += `
+          <tr class="border-b border-[var(--border)] last:border-b-0 ${isActiveRow ? 'bg-[var(--primary)]/[0.08]' : 'hover:bg-[var(--accent)]/40'}">
+            <td class="px-3 py-2 font-mono font-semibold text-[var(--foreground)]">
+              ${escHtml(stateName(st.id))}
+              ${st.isStart ? `<span class="ml-1.5 text-xs font-sans font-normal text-[var(--muted-foreground)]">(start)</span>` : ''}
+            </td>
+            <td class="px-3 py-2 font-mono text-[var(--muted-foreground)]">
+              ${st.output.length > 0 ? `<span class="font-semibold" style="color:${outputColor(st.output, palette)}">✓ ${escHtml(st.hint)}</span>` : escHtml(st.hint)}
+            </td>
+            ${isMoore ? `<td class="px-3 py-2 text-center font-mono font-bold" style="color:${outputColor(st.output, palette)}">${escHtml(outTxt)}</td>` : ''}
+            <td class="px-3 py-2 text-center font-mono ${c0Active ? 'bg-[var(--primary)]/20 font-bold text-[var(--primary)] ring-1 ring-inset ring-[var(--primary)]' : ''}">
+              ${escHtml(stateName(t0.to))}${isMoore ? '' : ` <span class="text-[var(--muted-foreground)]">/</span> <span style="color:${t0.out.length ? outputColor(t0.out, palette) : palette.muted}">${escHtml(o0Txt)}</span>`}
+            </td>
+            <td class="px-3 py-2 text-center font-mono ${c1Active ? 'bg-[var(--primary)]/20 font-bold text-[var(--primary)] ring-1 ring-inset ring-[var(--primary)]' : ''}">
+              ${escHtml(stateName(t1.to))}${isMoore ? '' : ` <span class="text-[var(--muted-foreground)]">/</span> <span style="color:${t1.out.length ? outputColor(t1.out, palette) : palette.muted}">${escHtml(o1Txt)}</span>`}
+            </td>
+          </tr>
+        `;
+      }
+      tbl.innerHTML = `<thead>${th}</thead><tbody>${rows}</tbody>`;
+
+      // Timing Waveform SVG
+      renderWaveformSvg();
+
+      // Cycle-by-cycle Trace Table
+      const trTbl = document.getElementById('traceTable');
+      if (state.sim.steps.length === 0) {
+        trTbl.innerHTML = `<tbody><tr><td class="px-3 py-3 text-center text-[var(--muted-foreground)]">Enter a binary input stream to inspect trace cycles.</td></tr></tbody>`;
+      } else {
+        let th2 = `
+          <tr class="bg-[var(--background)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+            <th class="px-3 py-2 text-left font-semibold">Cycle</th>
+            <th class="px-3 py-2 text-center font-semibold">Input</th>
+            <th class="px-3 py-2 text-center font-semibold">Present</th>
+            <th class="px-3 py-2 text-center font-semibold">Next</th>
+            <th class="px-3 py-2 text-center font-semibold">Output</th>
+            <th class="px-3 py-2 text-left font-semibold">Detected</th>
+          </tr>
+        `;
+        let r2 = state.sim.steps.map((s) => {
+          const isCur = s.t === state.step;
+          const mTxt = s.matched.length > 0
+            ? s.matched.map((i) => `${fsm.patterns[i].label} (${fsm.patterns[i].pattern})`).join(', ')
+            : '—';
+          return `
+            <tr data-jump-step="${s.t}" class="cursor-pointer border-b border-[var(--border)] last:border-b-0 ${isCur ? 'bg-[var(--primary)]/[0.12] font-semibold' : 'hover:bg-[var(--accent)]/40'}">
+              <td class="px-3 py-1.5 font-mono text-[var(--muted-foreground)]">t = ${s.t}</td>
+              <td class="px-3 py-1.5 text-center font-mono font-bold text-[var(--foreground)]">${s.bit}</td>
+              <td class="px-3 py-1.5 text-center font-mono">${escHtml(stateName(s.from))}</td>
+              <td class="px-3 py-1.5 text-center font-mono">${escHtml(stateName(s.to))}</td>
+              <td class="px-3 py-1.5 text-center font-mono font-bold" style="color:${outputColor(s.matched, palette)}">${escHtml(formatOutput(s.matched, fsm.patterns))}</td>
+              <td class="px-3 py-1.5" style="color:${s.matched.length ? outputColor(s.matched, palette) : palette.muted}">${s.matched.length ? `✓ ${escHtml(mTxt)}` : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+        trTbl.innerHTML = `<thead>${th2}</thead><tbody>${r2}</tbody>`;
+        trTbl.querySelectorAll('[data-jump-step]').forEach((row) => {
+          row.addEventListener('click', () => {
+            stopPlay();
+            state.step = Number(row.dataset.jumpStep);
+            renderAll();
+          });
+        });
+      }
+    }
+
+    function renderWaveformSvg() {
+      const svg = document.getElementById('waveformSvg');
+      const palette = getPalette();
+      const steps = state.sim.steps;
+      const n = steps.length;
+      if (n === 0) {
+        svg.setAttribute('viewBox', '0 0 360 60');
+        svg.setAttribute('width', 360);
+        svg.setAttribute('height', 60);
+        svg.innerHTML = `<text x="180" y="34" text-anchor="middle" font-size="12" fill="${palette.muted}">No input bits to plot waveform</text>`;
+        return;
+      }
+
+      const labelW = 92;
+      const cellW = 48;
+      const totalW = labelW + n * cellW + 20;
+      const rows = [
+        { name: 'CLK', type: 'clk', color: palette.muted },
+        { name: 'Input x', type: 'input', color: palette.primary },
+        { name: 'State', type: 'state', color: palette.fg },
+        { name: 'Output z', type: 'out', color: palette.success },
+      ];
+      const rowH = 44;
+      const totalH = rows.length * rowH + 28;
+
+      svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+      svg.setAttribute('width', totalW);
+      svg.setAttribute('height', totalH);
+
+      let out = '';
+
+      // Vertical clock grid & active cursor column highlight
+      for (let i = 0; i < n; i++) {
+        const x = labelW + i * cellW;
+        if (i === state.step) {
+          out += `<rect x="${x}" y="4" width="${cellW}" height="${totalH - 8}" fill="${palette.primary}" opacity="0.1" rx="4" />`;
+        }
+        out += `<line x1="${x}" y1="20" x2="${x}" y2="${totalH - 8}" stroke="${palette.border}" stroke-width="1" stroke-dasharray="2 3" />`;
+        out += `<text x="${x + cellW / 2}" y="15" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="${i === state.step ? palette.primary : palette.muted}">t${i}</text>`;
+      }
+
+      const drawDigital = (vals, baseTop, color) => {
+        const yHi = baseTop + 8;
+        const yLo = baseTop + 28;
+        let d = '';
+        let prevY = vals[0] ? yHi : yLo;
+        d += `M ${labelW} ${prevY}`;
+        for (let i = 0; i < vals.length; i++) {
+          const y = vals[i] ? yHi : yLo;
+          const x1 = labelW + i * cellW;
+          const x2 = x1 + cellW;
+          if (y !== prevY) d += ` L ${x1} ${y}`;
+          d += ` L ${x2} ${y}`;
+          prevY = y;
+        }
+        return `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linejoin="round" />`;
+      };
+
+      // Row 0: CLK
+      const clkTop = 24;
+      out += `<text x="10" y="${clkTop + 22}" font-size="12" font-weight="600" fill="${palette.muted}">CLK</text>`;
+      let clkPath = `M ${labelW} ${clkTop + 28}`;
+      for (let i = 0; i < n; i++) {
+        const x = labelW + i * cellW;
+        clkPath += ` L ${x} ${clkTop + 8} L ${x + cellW / 2} ${clkTop + 8} L ${x + cellW / 2} ${clkTop + 28} L ${x + cellW} ${clkTop + 28}`;
+      }
+      out += `<path d="${clkPath}" fill="none" stroke="${palette.muted}" stroke-width="1.6" />`;
+
+      // Row 1: Input x
+      const inTop = clkTop + rowH;
+      out += `<text x="10" y="${inTop + 22}" font-size="12" font-weight="600" fill="${palette.primary}">Input x</text>`;
+      out += drawDigital(steps.map((s) => s.bit === '1'), inTop, palette.primary);
+      steps.forEach((s, i) => {
+        out += `<text x="${labelW + i * cellW + cellW / 2}" y="${inTop + 22}" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" fill="${palette.fg}">${s.bit}</text>`;
+      });
+
+      // Row 2: State bus
+      const stTop = inTop + rowH;
+      out += `<text x="10" y="${stTop + 22}" font-size="12" font-weight="600" fill="${palette.fg}">Next St</text>`;
+      steps.forEach((s, i) => {
+        const x = labelW + i * cellW + 2;
+        const w = cellW - 4;
+        const active = i === state.step;
+        out += `<rect x="${x}" y="${stTop + 6}" width="${w}" height="24" rx="5" fill="${active ? palette.primary : palette.card}" stroke="${active ? palette.primary : palette.border}" stroke-width="1.3" />`;
+        out += `<text x="${x + w / 2}" y="${stTop + 22}" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600" fill="${active ? palette.primaryFg : palette.fg}">${escHtml(stateName(s.to))}</text>`;
+      });
+
+      // Row 3: Output z
+      const outTop = stTop + rowH;
+      out += `<text x="10" y="${outTop + 22}" font-size="12" font-weight="600" fill="${palette.success}">Output z</text>`;
+      out += drawDigital(steps.map((s) => s.matched.length > 0), outTop, palette.success);
+      steps.forEach((s, i) => {
+        if (s.matched.length > 0) {
+          const x = labelW + i * cellW + cellW / 2;
+          const col = outputColor(s.matched, palette);
+          out += `<circle cx="${x}" cy="${outTop + 8}" r="4" fill="${col}" />`;
+          out += `<text x="${x}" y="${outTop + 26}" text-anchor="middle" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="700" fill="${col}">${escHtml(formatOutput(s.matched, state.fsm.patterns))}</text>`;
+        }
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // -------------------------------------------------------------------------
+    // Render 4: Side-by-Side Comparison of All 4 FSM Modes
+    // -------------------------------------------------------------------------
+    function renderCompareView() {
+      const grid = document.getElementById('compareGrid');
+      const palette = getPalette();
+      const combos = [
+        { machine: 'mealy', mode: 'overlapping', title: 'Mealy · Overlapping' },
+        { machine: 'moore', mode: 'overlapping', title: 'Moore · Overlapping' },
+        { machine: 'mealy', mode: 'non-overlapping', title: 'Mealy · Non-Overlapping' },
+        { machine: 'moore', mode: 'non-overlapping', title: 'Moore · Non-Overlapping' },
+      ];
+
+      grid.innerHTML = combos.map((c) => {
+        const fsm = buildFSM(state.fsm.patterns, c.machine, c.mode, state.minimize);
+        const sim = simulateStream(fsm, state.stream);
+        const isCurrent = c.machine === state.machine && c.mode === state.mode;
+        const acceptStates = c.machine === 'moore' ? fsm.states.filter((s) => s.output.length > 0).length : null;
+        const matchEdges = c.machine === 'mealy'
+          ? fsm.states.reduce((acc, s) => acc + (s.transitions['0'].out.length ? 1 : 0) + (s.transitions['1'].out.length ? 1 : 0), 0)
+          : null;
+
+        // Mini horizontal state-count summary pills
+        const matchPos = sim.steps.filter((s) => s.matched.length > 0).map((s) => `t${s.t}`);
+
+        return `
+          <button type="button" data-pick-machine="${c.machine}" data-pick-mode="${c.mode}"
+            class="text-left p-4 rounded-xl border transition-colors ${isCurrent ? 'border-[var(--primary)] bg-[var(--primary)]/[0.08] ring-1 ring-[var(--primary)]' : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]/60'}">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-sm font-semibold text-[var(--foreground)]">${escHtml(c.title)}</span>
+              ${isCurrent ? `<span class="text-xs px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Active</span>` : `<span class="text-xs text-[var(--muted-foreground)]">Switch →</span>`}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center mb-3">
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-base font-mono font-bold text-[var(--foreground)]">${fsm.states.length}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">States</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-base font-mono font-bold text-[var(--success)]">${sim.totalDetections}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">Matches</div>
+              </div>
+              <div class="p-2 rounded-lg bg-[var(--card)] border border-[var(--border)]">
+                <div class="text-base font-mono font-bold text-[var(--foreground)]">${c.machine === 'moore' ? acceptStates : matchEdges}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${c.machine === 'moore' ? 'Accept' : 'Out Edges'}</div>
+              </div>
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">
+              ${matchPos.length > 0
+                ? `Detected at: <span class="font-mono font-semibold" style="color:${palette.success}">${matchPos.join(', ')}</span>`
+                : `No detections in current input stream`}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-pick-machine]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.machine = btn.dataset.pickMachine;
+          state.mode = btn.dataset.pickMode;
+          state.activeTab = 'diagram';
+          recompute(true);
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Bottom Live Step Narrative & Legend
+    // -------------------------------------------------------------------------
+    function renderNarrativeAndLegend() {
+      const palette = getPalette();
+      const nar = document.getElementById('stepNarrative');
+      const leg = document.getElementById('diagramLegend');
+      const fsm = state.fsm;
+
+      if (state.step < 0 || !state.sim.steps[state.step]) {
+        nar.innerHTML = `Initial state <span class="font-mono">${escHtml(stateName(0))}</span> · Ready to process ${state.stream.length} bit${state.stream.length === 1 ? '' : 's'}. Press <strong>Play</strong> or click any bit on the tape.`;
+      } else {
+        const s = state.sim.steps[state.step];
+        const outTxt = formatOutput(s.matched, fsm.patterns);
+        const matchDesc = s.matched.length > 0
+          ? ` · <span style="color:${outputColor(s.matched, palette)}">✓ Detected ${s.matched.map((i) => `${escHtml(fsm.patterns[i].label)} (${escHtml(fsm.patterns[i].pattern)})`).join(' & ')}!</span>${state.mode === 'overlapping' ? ' Reusing suffix.' : ' Resetting.'}`
+          : '';
+        nar.innerHTML = `<span class="font-mono">t=${s.t}</span> · Input <code class="font-mono px-1 rounded bg-[var(--secondary)]">${s.bit}</code> · <span class="font-mono">${escHtml(stateName(s.from))} → ${escHtml(stateName(s.to))}</span> · Out: <span class="font-mono font-bold" style="color:${outputColor(s.matched, palette)}">${escHtml(outTxt)}</span>${matchDesc}`;
+      }
+
+      const items = [
+        `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:${palette.primary}"></span>Active</span>`,
+      ];
+      fsm.patterns.forEach((p, i) => {
+        const col = patternColor(i, palette);
+        items.push(`<span class="inline-flex items-center gap-1 font-mono"><span class="w-2.5 h-2.5 rounded-full" style="background:${col}"></span>${escHtml(p.label)}: ${escHtml(p.pattern)}</span>`);
+      });
+      if (fsm.machine === 'moore') {
+        items.push(`<span>Double ring = Match state</span>`);
+      } else {
+        items.push(`<span>Edge = <code class="font-mono">in / out</code></span>`);
+      }
+      leg.innerHTML = items.join('');
+    }
+
+    // -------------------------------------------------------------------------
+    // Playback Controls
+    // -------------------------------------------------------------------------
+    function stopPlay() {
+      state.playing = false;
+      if (state.playTimer) {
+        clearInterval(state.playTimer);
+        state.playTimer = null;
+      }
+    }
+
+    function startPlay() {
+      if (state.stream.length === 0) return;
+      if (state.step >= state.stream.length - 1) state.step = -1;
+      state.playing = true;
+      renderHeaderAndControls();
+      state.playTimer = setInterval(() => {
+        if (state.step < state.stream.length - 1) {
+          state.step++;
+          renderAll();
+        } else {
+          stopPlay();
+          renderHeaderAndControls();
+        }
+      }, state.playSpeed);
+    }
+
+    // -------------------------------------------------------------------------
+    // Smart Random Stream Generator (biased to include matches!)
+    // -------------------------------------------------------------------------
+    function generateSmartStream() {
+      const pats = state.fsm.patterns;
+      if (pats.length === 0) return '1010110101';
+      let s = '';
+      for (let i = 0; i < 4; i++) {
+        if (Math.random() < 0.72) {
+          const p = pats[Math.floor(Math.random() * pats.length)].pattern;
+          // Resolve wildcards randomly
+          const concrete = p.split('').map((ch) => (ch === 'X' ? (Math.random() < 0.5 ? '0' : '1') : ch)).join('');
+          // Sometimes overlap last bit to showcase overlapping vs non-overlapping!
+          if (s.length > 0 && s[s.length - 1] === concrete[0] && Math.random() < 0.6) {
+            s += concrete.slice(1);
+          } else {
+            s += concrete;
+          }
+        } else {
+          s += Math.random() < 0.5 ? '0' : '1';
+        }
+        if (s.length >= 14) break;
+      }
+      return s.slice(0, 16);
+    }
+
+    // -------------------------------------------------------------------------
+    // Export Active Diagram as Clean SVG / PNG
+    // -------------------------------------------------------------------------
+    function getExportSvg() {
+      if (state.activeTab === 'tree') return document.getElementById('treeSvg');
+      if (state.activeTab === 'table') return document.getElementById('waveformSvg');
+      return document.getElementById('diagramSvg');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function serializeSvgWithBg(svgEl) {
+      const clone = svgEl.cloneNode(true);
+      const vb = (clone.getAttribute('viewBox') || '0 0 800 400').split(/\s+/).map(Number);
+      const bg = getPalette().card;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', vb[0]);
+      rect.setAttribute('y', vb[1]);
+      rect.setAttribute('width', vb[2]);
+      rect.setAttribute('height', vb[3]);
+      rect.setAttribute('fill', bg);
+      clone.insertBefore(rect, clone.firstChild);
+      clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      clone.setAttribute('width', vb[2]);
+      clone.setAttribute('height', vb[3]);
+      return { str: new XMLSerializer().serializeToString(clone), w: vb[2], h: vb[3] };
+    }
+
+    function exportSvg() {
+      const svgEl = getExportSvg();
+      if (!svgEl) return;
+      const { str } = serializeSvgWithBg(svgEl);
+      downloadBlob(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }), `fsm_${state.machine}_${state.mode}.svg`);
+    }
+
+    function exportPng() {
+      const svgEl = getExportSvg();
+      if (!svgEl) return;
+      const { str, w, h } = serializeSvgWithBg(svgEl);
+      const img = new Image();
+      const blob = new Blob([str], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(w * scale));
+        canvas.height = Math.max(1, Math.round(h * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        canvas.toBlob((pngBlob) => {
+          if (pngBlob) downloadBlob(pngBlob, `fsm_${state.machine}_${state.mode}.png`);
+        }, 'image/png');
+      };
+      img.src = url;
+    }
+
+    // -------------------------------------------------------------------------
+    // Bind UI Events
+    // -------------------------------------------------------------------------
+    function addPatternsFromInput() {
+      const inp = document.getElementById('newPatternInput');
+      const err = document.getElementById('patternError');
+      const parts = inp.value.split(/[\s,;]+/).map(normalizePattern).filter(Boolean);
+      if (parts.length === 0) return;
+
+      const bad = parts.filter((p) => !isValidPattern(p));
+      if (bad.length > 0) {
+        err.textContent = `Invalid pattern "${bad[0]}". Use only 0, 1, or X (length 1–10).`;
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      for (const p of parts) {
+        if (state.patterns.some((x) => x.pattern === p)) continue;
+        if (state.patterns.length >= 6) {
+          err.textContent = 'Maximum 6 simultaneous patterns supported for diagram clarity.';
+          err.classList.remove('hidden');
+          break;
+        }
+        const usedColors = new Set(state.patterns.map((x) => x.colorIdx));
+        let ci = 0;
+        while (usedColors.has(ci) && ci < 6) ci++;
+        state.patterns.push({
+          id: state.nextPatternId++,
+          pattern: p,
+          label: `P${state.patterns.length + 1}`,
+          colorIdx: ci % 6,
+        });
+      }
+      inp.value = '';
+      recompute(true);
+    }
+
+    function bindEvents() {
+      document.getElementById('toggleControlsBtn').addEventListener('click', () => {
+        document.getElementById('controlsPanel').classList.toggle('hidden');
+      });
+
+      document.getElementById('addPatternBtn').addEventListener('click', addPatternsFromInput);
+      document.getElementById('newPatternInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); addPatternsFromInput(); }
+      });
+
+      document.querySelectorAll('[data-machine]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.machine = btn.dataset.machine;
+          recompute(true);
+        });
+      });
+
+      document.querySelectorAll('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          recompute(true);
+        });
+      });
+
+      document.getElementById('namingStyle').addEventListener('change', (e) => {
+        state.namingStyle = e.target.value;
+        renderAll();
+      });
+      document.getElementById('outputStyle').addEventListener('change', (e) => {
+        state.outputStyle = e.target.value;
+        renderAll();
+      });
+      document.getElementById('optMinimize').addEventListener('change', (e) => {
+        state.minimize = e.target.checked;
+        recompute(true);
+      });
+      document.getElementById('optMergeEdges').addEventListener('change', (e) => {
+        state.mergeEdges = e.target.checked;
+        renderAll();
+      });
+      document.getElementById('optShowHints').addEventListener('change', (e) => {
+        state.showHints = e.target.checked;
+        renderAll();
+      });
+
+      // Stream controls
+      const streamInp = document.getElementById('bitstreamInput');
+      const streamErr = document.getElementById('streamError');
+      streamInp.addEventListener('input', () => {
+        const raw = streamInp.value;
+        const cleaned = raw.replace(/[^01]/g, '').slice(0, 48);
+        if (/[^01]/.test(raw)) {
+          streamErr.textContent = 'Test input stream accepts binary bits 0 and 1 (use X inside Target Sequences as a wildcard).';
+          streamErr.classList.remove('hidden');
+        } else {
+          streamErr.classList.add('hidden');
+        }
+        streamInp.value = cleaned;
+        state.stream = cleaned;
+        state.step = cleaned.length - 1;
+        stopPlay();
+        recompute(false);
+      });
+
+      document.getElementById('append0Btn').addEventListener('click', () => {
+        if (state.stream.length >= 48) return;
+        state.stream += '0';
+        streamInp.value = state.stream;
+        state.step = state.stream.length - 1;
+        recompute(false);
+      });
+      document.getElementById('append1Btn').addEventListener('click', () => {
+        if (state.stream.length >= 48) return;
+        state.stream += '1';
+        streamInp.value = state.stream;
+        state.step = state.stream.length - 1;
+        recompute(false);
+      });
+      document.getElementById('randomStreamBtn').addEventListener('click', () => {
+        stopPlay();
+        state.stream = generateSmartStream();
+        streamInp.value = state.stream;
+        state.step = state.stream.length - 1;
+        streamErr.classList.add('hidden');
+        recompute(false);
+      });
+      document.getElementById('clearStreamBtn').addEventListener('click', () => {
+        stopPlay();
+        state.stream = '';
+        streamInp.value = '';
+        state.step = -1;
+        streamErr.classList.add('hidden');
+        recompute(false);
+      });
+
+      // Playback
+      document.getElementById('btnReset').addEventListener('click', () => {
+        stopPlay();
+        state.step = -1;
+        renderAll();
+      });
+      document.getElementById('btnPrev').addEventListener('click', () => {
+        stopPlay();
+        state.step = Math.max(-1, state.step - 1);
+        renderAll();
+      });
+      document.getElementById('btnNext').addEventListener('click', () => {
+        stopPlay();
+        state.step = Math.min(state.stream.length - 1, state.step + 1);
+        renderAll();
+      });
+      document.getElementById('btnPlay').addEventListener('click', () => {
+        if (state.playing) { stopPlay(); renderHeaderAndControls(); }
+        else startPlay();
+      });
+      document.getElementById('speedSlider').addEventListener('input', (e) => {
+        state.playSpeed = 1650 - Number(e.target.value);
+        if (state.playing) {
+          stopPlay();
+          startPlay();
+        }
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+      document.querySelectorAll('.tree-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.treeMode = btn.dataset.treeMode;
+          renderAll();
+        });
+      });
+
+      // Zoom / Fit
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        state.zoom = Math.min(2, +(state.zoom + 0.15).toFixed(2));
+        renderAll();
+      });
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        state.zoom = Math.max(0.45, +(state.zoom - 0.15).toFixed(2));
+        renderAll();
+      });
+      document.getElementById('resetLayoutBtn').addEventListener('click', () => {
+        state.zoom = 1;
+        state.nodeOffsets = {};
+        renderAll();
+      });
+
+      // Export
+      document.getElementById('exportSvgBtn').addEventListener('click', exportSvg);
+      document.getElementById('exportPngBtn').addEventListener('click', exportPng);
+
+      // Standalone light/dark theme toggle
+      const themeBtn = document.getElementById("themeToggleBtn");
+      const syncThemeLabel = () => {
+        if (!themeBtn) return;
+        const isDark = document.documentElement.classList.contains("dark");
+        themeBtn.textContent = isDark ? "☀ Light" : "🌙 Dark";
+      };
+      syncThemeLabel();
+      if (themeBtn) {
+        themeBtn.addEventListener("click", () => {
+          document.documentElement.classList.toggle("dark");
+          const isDark = document.documentElement.classList.contains("dark");
+          try { localStorage.setItem("fsm_theme", isDark ? "dark" : "light"); } catch {}
+          syncThemeLabel();
+          window.dispatchEvent(new Event("themechange"));
+        });
+      }
+
+      // Re-render live when host theme flips light/dark
+      window.addEventListener('themechange', () => renderAll());
+    }
+
+    // -------------------------------------------------------------------------
+    // Init
+    // -------------------------------------------------------------------------
+    renderPresets();
+    bindEvents();
+    state.step = state.stream.length - 1;
+    recompute(true);
+  })();
+  </script>
+</body>
+</html>
